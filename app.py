@@ -221,7 +221,12 @@ def ia_branchee():
 def appeler_ia(messages):
     """Envoie la conversation à l'IA (Mistral ou Ollama) et renvoie le texte de la réponse."""
     entetes = {"Authorization": "Bearer " + (CLE_MISTRAL or "ollama"), "Content-Type": "application/json"}
-    donnees = {"model": MODELE, "messages": messages, "temperature": 0.8, "max_tokens": 300}
+    # temperature 0.7 : des réponses naturelles mais pas n'importe quoi
+    donnees = {"model": MODELE, "messages": messages, "temperature": 0.7, "max_tokens": 300}
+    if FOURNISSEUR == "mistral":
+        # Mistral Small 4 sait "réfléchir" avant de répondre : on coupe cette option,
+        # Baro doit répondre vite et en texte simple
+        donnees["reasoning_effort"] = "none"
     reponse = requests.post(URL_IA, headers=entetes, json=donnees, timeout=DELAI_IA)
     if reponse.status_code == 429:
         # la clé gratuite de Mistral accepte environ 1 demande par seconde :
@@ -239,6 +244,8 @@ def appeler_ia(messages):
         contenu = texte
     # certains modèles écrivent leur réflexion entre <think> et </think> : on l'enlève
     contenu = re.sub(r"<think>.*?</think>", "", contenu, flags=re.S).strip()
+    # le site affiche le texte tel quel : on enlève le gras (**) si l'IA en met quand même
+    contenu = contenu.replace("**", "")
     return contenu
 
 

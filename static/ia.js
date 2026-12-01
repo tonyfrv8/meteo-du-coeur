@@ -39,12 +39,22 @@
     return ligne;
   }
 
+  // la météo du jour, si la personne a rempli « Ma météo » aujourd'hui : Baro la reçoit pour mieux comprendre
+  // (le serveur n'accepte que les zones et les météos connues)
+  function meteoDuJour() {
+    const journal = lire("mdc_journal", []);
+    if (journal.length === 0) return null;
+    const dernier = journal[journal.length - 1];
+    if (!dernier || dernier.jour !== dateDuJour()) return null;
+    return dernier.zones || null;
+  }
+
   async function demander() {
     info.textContent = "";
     enCours = true;
     attente = ajouter("assistant", "...");
     attente.querySelector(".msg").classList.add("ecrit");
-    const r = await envoyer("/api/ia", { messages: historique });
+    const r = await envoyer("/api/ia", { messages: historique, meteo_jour: meteoDuJour() });
     attente.remove();
     enCours = false;
     // le petit message "Attends la réponse de Baro" n'a plus lieu d'être
@@ -53,7 +63,8 @@
       afficherAide(document.getElementById("aide-ia"));
     }
     if (r.reponse) {
-      historique.push({ role: "assistant", content: r.reponse });
+      // la signature prouve au serveur que c'est bien Baro qui a écrit ça
+      historique.push({ role: "assistant", content: r.reponse, sig: r.sig });
       ajouter("assistant", r.reponse);
       montrerPremiere(premiereFois("ia"));
       proposerPause();

@@ -43,10 +43,16 @@
     <div class="lien"><a class="btn verre petit" href="/ia">Parler à Baro</a></div>
   </article>
 
+  <article class="verre b-forum">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/bulle.webp') }}" alt="" width="56" height="56">
+    <h3>Questions du campus</h3>
+    <p>Pose ta question, d'autres étudiants te disent ce qui a marché pour eux. Chaque question est relue avant d'être publiée.</p>
+    <div class="lien"><a class="btn verre petit" href="/questions">Voir les questions</a></div>
+  </article>
   <article class="verre b-donnees">
     <img class="grand-emoji" src="{{ url_for('static', filename='emoji/cadenas.webp') }}" alt="" width="56" height="56">
     <h3>Ce qu'on garde, et ce qu'on garde pas</h3>
-    <p>Ton journal reste sur ton téléphone. Nous, on garde juste ta météo du jour (sans ton nom), tes rayons de soleil et tes discussions, 7 jours max. Quand tu parles à Baro, l'IA du site, tes numéros, mails et pseudos sont cachés avant l'envoi.</p>
+    <p>Ton journal reste sur ton téléphone. On garde ta météo du jour (sans ton nom), tes rayons et tes discussions 7 jours max, et le forum 90 jours. Baro ne garde rien, et tes numéros et mails sont cachés avant l'envoi.</p>
     <div class="lien">
       <button class="btn danger petit" id="tout-effacer" type="button">Tout effacer</button>
       <p class="info" id="info-effacer" aria-live="polite"></p>
@@ -60,7 +66,7 @@
       <div class="puces">
         <span class="puce">Nommer ce que tu ressens</span>
         <span class="puce">Faire attention aux autres</span>
-        <span class="puce">Te sentir écouté</span>
+        <span class="puce">Qu'on t'écoute</span>
         <span class="puce">Pas de note, pas de classement</span>
       </div>
     </div>

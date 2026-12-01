@@ -19,7 +19,8 @@
 #include <ctype.h>
 
 #define TAILLE_TABLE 101
-#define MAX_TEXTE 2000
+/* 8192 octets : un message de 1500 caractères avec des accents ou des emojis tient entier */
+#define MAX_TEXTE 8192
 #define MAX_MOT 40
 
 #define EMOTION 0
@@ -64,16 +65,27 @@ Entree lexique[] = {
 const char *insultes[] = {
     "connard", "connasse", "salope", "pute", "enculé", "fdp",
     "ntm", "batard", "bâtard", "abruti", "débile", "crétin",
-    "idiot", "idiote", "boloss",
+    "idiot", "idiote", "boloss", "enfoiré", "enfoirée", "salaud",
+    "nique", "niquer", "tg", "couillon", "kouyon",
+    /* les insultes racistes, homophobes ou validistes */
+    "pd", "tapette", "gouine", "négro", "bougnoule", "youpin",
+    "mongol", "attardé", "attardée",
     NULL
 };
 
 /* Phrases à risque : on cherche si elles sont dans le texte */
+/* Le texte est d'abord mis en minuscules (accents compris), puis on cherche chaque phrase.
+   "suicid" trouve suicide, suicider, suicidaire. Les versions sans accent sont là
+   parce qu'on écrit souvent vite sur téléphone. */
 const char *phrases_danger[] = {
-    "envie de mourir", "me suicider", "suicide", "me tuer", "en finir",
-    "plus envie de vivre", "me faire du mal", "mettre fin à mes jours",
+    "envie de mourir", "suicid", "me tuer", "en finir",
+    "plus envie de vivre", "pas envie de vivre", "veux plus vivre", "plus la force de vivre",
+    "me faire du mal", "mettre fin à mes jours", "mettre fin a mes jours",
+    "mettre fin à ma vie", "mettre fin a ma vie",
     "disparaître pour toujours", "disparaitre pour toujours",
-    "personne ne me regretterait", "je veux plus vivre", "je veux mourir",
+    "envie de disparaître", "envie de disparaitre",
+    "personne ne me regretterait", "je veux mourir", "voudrais mourir", "aimerais mourir",
+    "me pendre", "me foutre en l'air", "me scarifier", "me mutiler", "automutil",
     NULL
 };
 
@@ -192,7 +204,18 @@ void masquer_numeros(const char *src, char *dst, int taille) {
     dst[j] = '\0';
 }
 
-/* Masque les mots qui contiennent un @ (mails, pseudos de réseaux) */
+/* Vrai si le mot (de debut à fin) commence par http ou www. : c'est un lien */
+int est_lien(const char *src, int debut, int fin) {
+    if (fin - debut >= 4 && strncmp(src + debut, "http", 4) == 0) {
+        return 1;
+    }
+    if (fin - debut >= 4 && strncmp(src + debut, "www.", 4) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Masque les mots qui contiennent un @ (mails, pseudos de réseaux) et les liens */
 void masquer_arobases(const char *src, char *dst, int taille) {
     int i = 0, j = 0;
     while (src[i] != '\0' && j < taille - 1) {
@@ -205,6 +228,9 @@ void masquer_arobases(const char *src, char *dst, int taille) {
                     a_arobase = 1;
                 }
                 i++;
+            }
+            if (est_lien(src, debut, i)) {
+                a_arobase = 1;
             }
             if (a_arobase) {
                 j = ecrire_masque(dst, j, taille);
@@ -241,6 +267,15 @@ int main(void) {
         minuscule[i] = tolower((unsigned char)texte[i]);
     }
     minuscule[n] = '\0';
+    /* les majuscules accentuées en UTF-8 : É s'écrit C3 89 et é s'écrit C3 A9.
+       Pour les lettres de À à Þ, la minuscule est 0x20 plus loin (sauf le signe ×, C3 97) */
+    for (i = 0; i + 1 < n; i++) {
+        unsigned char c1 = minuscule[i];
+        unsigned char c2 = minuscule[i + 1];
+        if (c1 == 0xC3 && c2 >= 0x80 && c2 <= 0x9E && c2 != 0x97) {
+            minuscule[i + 1] = (char)(c2 + 0x20);
+        }
+    }
 
     remplir_table();
 

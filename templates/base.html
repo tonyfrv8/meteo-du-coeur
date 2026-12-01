@@ -47,6 +47,9 @@
   <a href="/ciel" {% if page == 'ciel' %}aria-current="page"{% endif %}>
     <img src="{{ url_for('static', filename='emoji/arc.webp') }}" alt="" width="30" height="30"><span>Le ciel</span>
   </a>
+  <a href="/questions" {% if page == 'questions' %}aria-current="page"{% endif %}>
+    <img src="{{ url_for('static', filename='emoji/bulle.webp') }}" alt="" width="30" height="30"><span>Questions</span>
+  </a>
   <a href="/ia" {% if page == 'ia' %}aria-current="page"{% endif %}>
     <img src="{{ url_for('static', filename='emoji/soleil-visage.webp') }}" alt="" width="30" height="30"><span>Baro</span>
   </a>
@@ -93,7 +96,7 @@
         <div class="rond-souffle" id="rond-souffle"></div>
         <div class="chiffre-souffle" id="chiffre-souffle"></div>
       </div>
-      <p class="consigne-souffle" id="consigne-souffle" aria-live="polite">Prêt ?</p>
+      <p class="consigne-souffle" id="consigne-souffle" aria-live="polite">On y va ?</p>
       <p class="info" id="compte-souffle"></p>
       <p class="info petit-texte">Si respirer comme ça te gêne, respire simplement à ton rythme.</p>
       <div class="boutons"><button class="btn verre" type="button" id="arreter-souffle">Arrêter</button></div>
@@ -120,7 +123,7 @@
   <div class="aide" role="alert">
     <img src="{{ url_for('static', filename='emoji/telephone.webp') }}" alt="" width="56" height="56">
     <div>
-      <h2>Tu n'as pas à rester seul avec ça</h2>
+      <h2>Tu n'as pas à porter ça sans aide</h2>
       <p>Appelle le <a href="tel:3114">3114</a>. C'est gratuit, ça répond jour et nuit, et ce sont des pros.</p>
       <p>En cas d'urgence : le <a href="tel:15">15</a> ou le <a href="tel:112">112</a>.</p>
       <p>Et si tu peux, envoie un message maintenant à quelqu'un en qui t'as confiance.</p>

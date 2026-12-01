@@ -1,3 +1,4 @@
-flask
-requests
-waitress
+# versions minimales : waitress 3.0.1 corrige une faille de sécurité (CVE-2024-49768)
+flask>=3.1
+requests>=2.32
+waitress>=3.0.1

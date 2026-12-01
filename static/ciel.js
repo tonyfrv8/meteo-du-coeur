@@ -3,7 +3,7 @@
   // Phrases proposées : écrites par l'équipe (à réécrire avec vos propres mots)
   const PHRASES = [
     "Je te connais pas, mais je pense à toi aujourd'hui.",
-    "T'es pas seul sous la pluie, on est plusieurs.",
+    "Sous la pluie, on est plusieurs.",
     "Après le grain, l'éclaircie. Courage.",
     "Ce soir, fais-toi un petit plaisir, tu l'as mérité.",
     "Courage pour aujourd'hui, ça va passer.",
@@ -278,11 +278,9 @@
   observateur.observe(scene);
 
   async function chargerCiel() {
-    let donnees;
-    try {
-      const r = await fetch("/api/ciel?jeton=" + encodeURIComponent(monJeton()));
-      donnees = await r.json();
-    } catch (e) {
+    // POST : le jeton part dans le corps de la requête, pas dans l'adresse
+    const donnees = await envoyer("/api/ciel", { jeton: monJeton() });
+    if (donnees.statut === 0) {
       document.getElementById("bulletin-campus").textContent = "Le serveur ne répond pas. Il est peut-être éteint.";
       return;
     }
@@ -393,13 +391,8 @@
   }
 
   async function chargerRecus() {
-    let donnees;
-    try {
-      const r = await fetch("/api/mes-rayons?jeton=" + encodeURIComponent(monJeton()));
-      donnees = await r.json();
-    } catch (e) {
-      return;
-    }
+    const donnees = await envoyer("/api/mes-rayons", { jeton: monJeton() });
+    if (donnees.erreur) return;
     const zone = document.getElementById("recus");
     zone.innerHTML = "";
     if (!donnees.recus || donnees.recus.length === 0) {
@@ -476,13 +469,8 @@
   }
 
   async function chargerEnvoyes() {
-    let donnees;
-    try {
-      const r = await fetch("/api/mes-envoyes?jeton=" + encodeURIComponent(monJeton()));
-      donnees = await r.json();
-    } catch (e) {
-      return;
-    }
+    const donnees = await envoyer("/api/mes-envoyes", { jeton: monJeton() });
+    if (donnees.erreur) return;
     const zone = document.getElementById("envoyes");
     zone.innerHTML = "";
     if (!donnees.envoyes || donnees.envoyes.length === 0) {
@@ -516,13 +504,8 @@
   }
 
   async function chargerDiscussions() {
-    let donnees;
-    try {
-      const r = await fetch("/api/discussions?jeton=" + encodeURIComponent(monJeton()));
-      donnees = await r.json();
-    } catch (e) {
-      return;
-    }
+    const donnees = await envoyer("/api/discussions", { jeton: monJeton() });
+    if (donnees.erreur) return;
     const zone = document.getElementById("discussions");
     zone.innerHTML = "";
     if (!donnees.discussions || donnees.discussions.length === 0) {

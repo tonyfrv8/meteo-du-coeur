@@ -197,7 +197,7 @@ section { margin-bottom: 28px; }
 
 /* ---------- champs ---------- */
 label.champ { display: block; font: 700 1.05rem var(--titre); margin: 18px 0 4px; }
-textarea, input[type="text"] {
+textarea, input[type="text"], input[type="password"] {
   width: 100%;
   padding: 14px 16px;
   border-radius: 18px;
@@ -285,8 +285,9 @@ textarea::placeholder, input::placeholder { color: #a99fcf; }
 .bento .lien { margin-top: auto; padding-top: 12px; }
 .b-meteo { grid-column: span 4; }
 .b-ciel { grid-column: span 2; }
-.b-ia { grid-column: span 3; }
-.b-donnees { grid-column: span 3; }
+.b-ia { grid-column: span 2; }
+.b-forum { grid-column: span 2; }
+.b-donnees { grid-column: span 2; }
 .b-coeur { grid-column: span 6; flex-direction: row !important; align-items: center; gap: 18px !important; }
 .grand-emoji { width: 56px; height: 56px; }
 .b-meteo { background: linear-gradient(135deg, rgba(255, 197, 71, .16), rgba(24, 15, 52, .6) 55%); }
@@ -644,7 +645,7 @@ details.conseils-amis { display: block; }
 /* ---------- petits écrans ---------- */
 @media (max-width: 900px) {
   .hero, .atelier, .deux-col, .bas-meteo, .ecran-qr { grid-template-columns: 1fr; }
-  .b-meteo, .b-ciel, .b-ia, .b-donnees { grid-column: span 6; }
+  .b-meteo, .b-ciel, .b-ia, .b-forum, .b-donnees { grid-column: span 6; }
   .b-coeur { flex-direction: column !important; align-items: flex-start !important; }
 }
 @media (max-width: 600px) {
@@ -654,7 +655,8 @@ details.conseils-amis { display: block; }
   .tuile { padding: 12px 2px 10px; border-radius: 20px; font-size: .85rem; }
   .tuile img { width: 50px; height: 50px; }
   .stickers { grid-template-columns: repeat(3, 1fr); row-gap: 14px; }
-  .dock a { min-width: 0; padding: 7px 10px 6px; }
+  .dock a { min-width: 0; padding: 7px 7px 6px; font-size: .68rem; }
+  .dock img { width: 26px; height: 26px; }
   .entete-ia .btn span { display: none; }
   .aide, .bulletin { flex-direction: column; gap: 10px; }
   .bulletin img { width: 56px; height: 56px; }
@@ -671,3 +673,117 @@ details.conseils-amis { display: block; }
 /* ---------- page d'erreur (lien faux, souci du serveur) ---------- */
 .page-erreur { text-align: center; padding-top: 60px; display: grid; justify-items: center; gap: 6px; }
 .page-erreur .boutons { justify-content: center; }
+
+/* ---------- forum « Questions du campus » ---------- */
+.forum { display: grid; gap: 14px; }
+.tete-forum { display: grid; gap: 6px; justify-items: start; }
+.tete-forum .accroche { margin: 0 0 6px; }
+.champ-recherche {
+  width: 100%; padding: 14px 18px 14px 46px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .22); color: var(--texte); font: 400 1rem var(--corps);
+  background: rgba(10, 5, 28, .45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23cbc3ea' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E") no-repeat 18px center;
+}
+.champ-recherche::placeholder { color: #a99fcf; }
+
+/* les onglets (tri) et les thèmes : une ligne qui défile sur téléphone */
+.tri, .themes { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.tri::-webkit-scrollbar, .themes::-webkit-scrollbar { display: none; }
+.tri button, .themes button {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 15px;
+  border-radius: 999px; border: 1px solid var(--bord); background: rgba(255, 255, 255, .06);
+  color: var(--texte); font: 650 .92rem var(--corps); cursor: pointer; white-space: nowrap;
+}
+.tri button[aria-pressed="true"] { background: var(--texte); color: var(--nuit); border-color: var(--texte); }
+.themes button[aria-pressed="true"] { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
+.themes button { min-height: 36px; padding: 6px 13px; font-size: .88rem; }
+.pastille { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--corail); color: var(--nuit); font: 800 .78rem var(--corps); text-align: center; }
+
+/* la couleur de chaque thème */
+.point { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; background: var(--doux); }
+.point.etudes { background: var(--lagon); }
+.point.vie { background: var(--mangue); }
+.point.argent { background: #9be27a; }
+.point.moral { background: var(--corail); }
+
+/* une carte de question */
+.fil-forum { display: grid; gap: 10px; }
+.carte-q {
+  padding: 16px 18px 12px; border-radius: 24px; background: var(--vitre); border: 1px solid var(--bord);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.haut-carte { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .84rem; color: var(--doux); }
+.haut-carte .quand { margin-left: auto; }
+.theme-pastille { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--texte); }
+.etiquette { padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: .78rem; background: rgba(255, 255, 255, .12); color: var(--texte); }
+.etiquette.resolue { background: rgba(79, 227, 207, .22); color: #bff7ee; }
+.etiquette.equipe { background: rgba(255, 197, 71, .2); color: #ffe2a3; }
+.etiquette.vecu { background: rgba(255, 138, 122, .22); color: #ffd3cc; }
+.etiquette.etat-attente { background: rgba(255, 255, 255, .14); }
+.etiquette.etat-publiee { background: rgba(79, 227, 207, .22); color: #bff7ee; }
+.etiquette.etat-refusee, .etiquette.etat-signalee { background: rgba(255, 138, 122, .25); color: #ffd3cc; }
+.texte-q {
+  display: block; width: 100%; margin: 8px 0 10px; padding: 0; border: 0; background: none; text-align: left;
+  color: var(--texte); font: 700 1.12rem/1.35 var(--titre); cursor: pointer; overflow-wrap: anywhere;
+}
+.texte-q:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.texte-mien { margin: 8px 0 6px; overflow-wrap: anywhere; }
+.bas-carte { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.reaction {
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--bord);
+  background: rgba(255, 255, 255, .06); color: var(--texte); font: 650 .88rem var(--corps); cursor: pointer;
+}
+.reaction[aria-pressed="true"] { background: rgba(255, 197, 71, .2); border-color: rgba(255, 197, 71, .6); color: #ffe2a3; }
+.lien-fil { background: none; border: 0; padding: 8px 4px; color: var(--lagon); font: 650 .9rem var(--corps); cursor: pointer; }
+.lien-fil:hover { text-decoration: underline; }
+.vide { display: grid; justify-items: start; gap: 10px; padding: 22px; border-radius: 24px; border: 1px dashed var(--bord); }
+.vide p { margin: 0; }
+
+/* la fenêtre d'une discussion */
+dialog.feuille-fil { width: min(640px, 100% - 16px); }
+.haut-fil { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.haut-fil h2 { margin: 0; font-size: 1.1rem; color: var(--doux); }
+.question-fil { padding-bottom: 14px; border-bottom: 1px solid var(--bord); }
+.texte-fil { font: 700 1.25rem/1.35 var(--titre); margin: 8px 0 12px; overflow-wrap: anywhere; }
+.reponses-fil { display: grid; gap: 10px; margin: 14px 0; }
+.reponse { padding: 12px 14px 8px; border-radius: 20px; background: rgba(255, 255, 255, .06); border: 1px solid var(--bord); }
+.reponse p { margin: 6px 0 8px; overflow-wrap: anywhere; }
+.reponse .nom { font-weight: 700; color: var(--texte); }
+.reponse.validee { border-color: rgba(79, 227, 207, .6); background: rgba(79, 227, 207, .09); }
+.reponse.equipe { border-color: rgba(255, 197, 71, .45); background: rgba(255, 197, 71, .08); }
+.form-reponse { border-top: 1px solid var(--bord); padding-top: 4px; }
+.form-reponse label.champ { margin-top: 12px; }
+
+/* la fenêtre pour poser une question */
+.choix-theme { border: 0; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choix-theme legend { font: 700 1.05rem var(--titre); margin-bottom: 8px; padding: 0; }
+.choix-theme label { cursor: pointer; }
+.choix-theme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choix-theme label > span {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--bord); background: rgba(255, 255, 255, .06); font: 650 .9rem var(--corps);
+}
+.choix-theme input:checked + span { background: var(--texte); color: var(--nuit); border-color: var(--texte); }
+.choix-theme input:focus-visible + span { outline: 3px solid var(--mangue); outline-offset: 2px; }
+.compteur-car { text-align: right; color: var(--doux); font-size: .8rem; margin: 4px 0 0; }
+.similaires { margin-top: 8px; padding: 12px; border-radius: 18px; background: rgba(79, 227, 207, .08); border: 1px solid rgba(79, 227, 207, .3); }
+.titre-similaires { margin: 0 0 6px; font-weight: 700; font-size: .92rem; }
+.similaire {
+  display: block; width: 100%; text-align: left; padding: 8px 0; border: 0; border-top: 1px solid var(--bord);
+  background: none; color: var(--texte); font: 500 .92rem var(--corps); cursor: pointer;
+}
+.similaire:first-child { border-top: 0; }
+.similaire:hover { color: var(--lagon); }
+
+/* les règles, repliées */
+.regles-forum { margin-top: 10px; padding: 14px 18px; border-radius: 22px; border: 1px solid var(--bord); background: rgba(255, 255, 255, .04); }
+.regles-forum summary { cursor: pointer; font: 700 1rem var(--titre); }
+.regles-forum ul { margin: 10px 0 0; padding-left: 20px; color: var(--doux); }
+.regles-forum li { margin: 6px 0; }
+.regles-forum li::marker { color: var(--mangue); }
+
+/* la page des modérateurs */
+.liste-questions { display: grid; gap: 12px; margin-top: 14px; }
+.fiche-question { padding: 18px 20px; }
+.fiche-question .meta { color: var(--doux); font-size: .86rem; margin: 0 0 6px; }
+.fiche-question .texte-q { cursor: default; }
+.fiche-question .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

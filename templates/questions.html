@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titre %}Questions du campus, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre etroit forum">
+  <div class="tete-forum">
+    <div class="titre-icone">
+      <img src="{{ url_for('static', filename='emoji/bulle.webp') }}" alt="" width="52" height="52">
+      <h1>Questions du campus</h1>
+    </div>
+    <p class="accroche">L'IA connaît la théorie. Ici, des étudiants te disent ce qui a marché pour eux.</p>
+    <button class="btn mangue" id="ouvrir-poser" type="button">Poser une question</button>
+  </div>
+
+  <input type="search" id="recherche" class="champ-recherche" placeholder="Chercher : bourse, partiels, coloc..."
+         aria-label="Chercher une question" autocomplete="off" maxlength="80">
+
+  <div class="tri" role="group" aria-label="Afficher">
+    <button type="button" data-tri="recentes" aria-pressed="true">Récentes</button>
+    <button type="button" data-tri="populaires" aria-pressed="false">Populaires</button>
+    <button type="button" data-tri="sans_reponse" aria-pressed="false">Sans réponse <span class="pastille" id="compte-attente" hidden></span></button>
+    <button type="button" data-tri="mes" aria-pressed="false">Mes posts</button>
+  </div>
+
+  <div class="themes" id="themes" role="group" aria-label="Thème">
+    <button type="button" data-categorie="" aria-pressed="true">Tout</button>
+    {% for cle, nom in categories.items() %}
+    <button type="button" data-categorie="{{ cle }}" aria-pressed="false"><span class="point {{ cle }}"></span>{{ nom }}</button>
+    {% endfor %}
+  </div>
+
+  <div id="fil" class="fil-forum" aria-live="polite"></div>
+
+  <details class="regles-forum">
+    <summary>Les règles, en 20 secondes</summary>
+    <ul>
+      <li>Ici on s'entraide : zéro moquerie.</li>
+      <li>On ne parle pas d'une personne précise, on ne balance pas de noms.</li>
+      <li>Chaque question est relue par un modo avant d'être publiée.</li>
+      <li>Ton nom d'animal change à chaque question : personne ne peut relier tes posts. Tu peux les effacer quand tu veux, et tout part au bout de {{ jours_forum }} jours.</li>
+    </ul>
+  </details>
+</section>
+
+<dialog id="fenetre-poser" class="feuille" aria-labelledby="titre-poser">
+  <form method="dialog">
+    <h2 id="titre-poser">Ta question</h2>
+    <fieldset class="choix-theme">
+      <legend>Le thème</legend>
+      {% for cle, nom in categories.items() %}
+      <label><input type="radio" name="theme" value="{{ cle }}" {% if loop.first %}checked{% endif %}><span><span class="point {{ cle }}"></span>{{ nom }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <label class="champ" for="texte-question">Ta question</label>
+    <textarea id="texte-question" rows="3" maxlength="300" placeholder="Ex : comment vous faites pour bosser et réviser à côté ?"></textarea>
+    <p class="compteur-car" id="compteur" aria-hidden="true">0 / 300</p>
+    <div id="similaires" class="similaires" hidden>
+      <p class="titre-similaires">Déjà posée ? Jette un œil :</p>
+      <div id="liste-similaires"></div>
+    </div>
+    <p class="petit-texte">Pas de nom, pas de détail qui te fait reconnaître. Un modo la relit avant publication.</p>
+    <p class="info" id="info-poser" aria-live="polite"></p>
+    <div class="boutons">
+      <button class="btn mangue" id="envoyer-question" type="button">Envoyer</button>
+      <button class="btn verre" value="fermer" formnovalidate>Fermer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="fenetre-fil" class="feuille feuille-fil" aria-labelledby="titre-fil">
+  <div class="haut-fil">
+    <h2 id="titre-fil">La question</h2>
+    <button class="btn verre petit" id="fermer-fil" type="button">Fermer</button>
+  </div>
+  <div id="contenu-fil"></div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='questions.js') }}"></script>
+{% endblock %}

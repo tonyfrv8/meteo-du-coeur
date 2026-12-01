@@ -12,3 +12,4 @@ module_c/meteo.exe
 
 # Au cas où : la clé Mistral ne doit jamais être dans un fichier du projet
 .env
+outils/resultats_baro.txt

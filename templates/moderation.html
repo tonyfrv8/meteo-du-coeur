@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Modération, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre etroit">
+  <h1>Modération du forum</h1>
+  {% if not modo_pret %}
+  <p class="accroche">La modération n'est pas activée : le mot de passe des modérateurs n'est pas réglé sur le serveur (variable MOT_DE_PASSE_MODO).</p>
+  {% else %}
+  <div class="verre" id="connexion">
+    <label class="champ" for="mot">Mot de passe des modérateurs</label>
+    <input type="password" id="mot" autocomplete="off">
+    <p class="info" id="info-modo" aria-live="polite"></p>
+    <div class="boutons">
+      <button class="btn mangue" id="entrer" type="button">Entrer</button>
+    </div>
+  </div>
+  <div id="travail" hidden>
+    <p class="accroche">Lis chaque message. Publie-le s'il respecte les règles, sinon refuse-le. Au bout de 3 refus, la personne ne peut plus poster.</p>
+    <div class="boutons">
+      <button class="btn verre petit" id="actualiser" type="button">Actualiser</button>
+    </div>
+    <div id="a-verifier" class="liste-questions" aria-live="polite"></div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='moderation.js') }}"></script>
+{% endblock %}

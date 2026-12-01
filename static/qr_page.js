@@ -13,8 +13,8 @@
   // le compteur se met à jour toutes les 5 secondes pendant l'oral
   async function compter() {
     try {
-      const r = await fetch("/api/ciel?jeton=" + encodeURIComponent(monJeton()));
-      const d = await r.json();
+      const d = await envoyer("/api/ciel", { jeton: monJeton() });
+      if (!d.comptes) return;
       let total = 0;
       for (const m in d.comptes) total += d.comptes[m];
       document.getElementById("compteur").textContent = total;

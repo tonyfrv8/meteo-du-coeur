@@ -39,14 +39,8 @@
 
   // le ciel du campus en direct
   async function afficherCiel() {
-    let donnees;
-    try {
-      const r = await fetch("/api/ciel?jeton=" + encodeURIComponent(monJeton()));
-      donnees = await r.json();
-    } catch (e) {
-      // serveur éteint : on n'affiche simplement pas le compteur
-      return;
-    }
+    // serveur éteint : envoyer() renvoie une erreur, et on n'affiche simplement pas le compteur
+    const donnees = await envoyer("/api/ciel", { jeton: monJeton() });
     if (!donnees.comptes) return;
     let total = 0;
     const zone = document.getElementById("mini-comptes");
@@ -79,7 +73,7 @@
     if (!confirmer) {
       confirmer = true;
       bouton.textContent = "Sûr ? Touche encore pour tout effacer";
-      info.textContent = "Ton journal, tes premières fois, ta météo du jour, tes rayons et tes discussions.";
+      info.textContent = "Ton journal, tes premières fois, ta météo du jour, tes rayons, tes discussions et tes posts du forum.";
       // au bout de 6 secondes sans réponse, on annule
       minuteur = setTimeout(function () {
         confirmer = false;

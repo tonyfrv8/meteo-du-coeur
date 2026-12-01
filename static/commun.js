@@ -6,6 +6,8 @@ const LISTE_METEOS = ["soleil", "nuageux", "pluie", "orage"];
 
 // Une image d'emoji 3D (dossier static/emoji). Décorative : le texte à côté dit déjà tout.
 function emoji(nom, taille, classe) {
+  // sécurité : le nom vient parfois du stockage du navigateur, on n'accepte que des lettres et des tirets
+  if (typeof nom !== "string" || !/^[a-z-]+$/.test(nom)) nom = "nuageux";
   return '<img src="/static/emoji/' + nom + '.webp" alt="" width="' + taille + '" height="' + taille + '"' +
          (classe ? ' class="' + classe + '"' : "") + ">";
 }

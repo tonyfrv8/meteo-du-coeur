@@ -83,11 +83,8 @@
   }
 
   async function charger() {
-    let d;
-    try {
-      const r = await fetch("/api/discussion?jeton=" + encodeURIComponent(monJeton()) + "&id=" + id);
-      d = await r.json();
-    } catch (e) {
+    const d = await envoyer("/api/discussion", { jeton: monJeton(), id: id });
+    if (d.statut === 0) {
       info.textContent = "Le serveur ne répond pas. Il est peut-être éteint.";
       return;
     }

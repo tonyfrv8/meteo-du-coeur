@@ -42,22 +42,15 @@ function pastilleTheme(cle) {
   return p;
 }
 
-// Un bouton qui demande une 2e touche avant d'agir (pas de fenêtre confirm() qui bloque la page)
+// Un bouton qui demande une 2e touche avant d'agir, avec un bouton Annuler (voir commun.js)
 function boutonEnDeuxTemps(classe, texte, texteSur, action) {
   const b = bouton(classe, texte);
-  b.addEventListener("click", function () {
-    if (b.dataset.sur !== "oui") {
-      b.dataset.sur = "oui";
-      b.textContent = texteSur;
-      return;
-    }
-    action(b);
-  });
+  boutonAConfirmer(b, { texteSur: texteSur, action: action });
   return b;
 }
 
 function boutonSignaler(sorte, id) {
-  return boutonEnDeuxTemps("lien-signaler", "Signaler", "Sûr ? Touche encore", async function (b) {
+  return boutonEnDeuxTemps("lien-signaler", "Signaler", "Sûr ? Touche encore pour signaler", async function (b) {
     const res = await envoyer("/api/forum/signaler", { jeton: monJeton(), sorte: sorte, id: id });
     if (res.ok) {
       b.textContent = "Signalé, un modo va regarder";
@@ -309,7 +302,7 @@ async function chargerMesPosts() {
       voir.addEventListener("click", function () { ouvrirFil(p.question_id); });
       bas.appendChild(voir);
     }
-    bas.appendChild(boutonEnDeuxTemps("lien-signaler", "Effacer", "Sûr ? Touche encore", async function () {
+    bas.appendChild(boutonEnDeuxTemps("lien-signaler", "Effacer", "Sûr ? Touche encore pour effacer", async function () {
       const r = await envoyer("/api/forum/supprimer", { jeton: monJeton(), sorte: p.sorte, id: p.id });
       if (r.ok) carte.remove();
     }));

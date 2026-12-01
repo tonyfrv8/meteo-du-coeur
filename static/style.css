@@ -787,3 +787,6 @@ dialog.feuille-fil { width: min(640px, 100% - 16px); }
 .fiche-question .meta { color: var(--doux); font-size: .86rem; margin: 0 0 6px; }
 .fiche-question .texte-q { cursor: default; }
 .fiche-question .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* le bloc d'aide quand il s'affiche dans la conversation avec Baro */
+.aide-conversation .aide { margin: 6px 0; }

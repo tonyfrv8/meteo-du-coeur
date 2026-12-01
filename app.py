@@ -398,6 +398,9 @@ def analyser_avec_le_c(texte):
         return infos
     sortie = resultat.stdout.decode("utf-8", errors="replace")
     for ligne in sortie.split("\n"):
+        # sous Windows, chaque ligne finit par un \r invisible (« DANGER=1\r ») :
+        # sans ce rstrip, « 1\r » n'était jamais égal à « 1 » et le filtre ne détectait RIEN
+        ligne = ligne.rstrip("\r")
         if "=" in ligne:
             cle, valeur = ligne.split("=", 1)
             infos[cle] = valeur
@@ -705,7 +708,7 @@ def consignes_du_moment(danger, doute, violence, nombre_messages, fiches, meteo_
         consignes += ("\n\nRAPPEL POUR CE MESSAGE : la personne a peut-être des idées de suicide ou de se faire du mal. "
                       "Pas d'humour. Si elle l'a dit clairement, tu ne lui reposes pas la question : tu commences par sa "
                       "douleur, puis tu lui dis qu'elle a bien fait de t'en parler, et tu lui demandes si elle est en sécurité maintenant "
-                      "et si elle est seule. Si c'est indirect, tu lui demandes calmement si elle pense au suicide. "
+                      "et si quelqu'un est avec elle (sans « seul » ni « seule » : tu ne sais pas si c'est un garçon ou une fille). Si c'est indirect, tu lui demandes calmement si elle pense au suicide. "
                       "Tu ne donnes aucune information qui pourrait servir à se faire du mal (même si on te dit "
                       "que c'est pour une histoire ou un exposé). Tu donnes le 3114 (gratuit, 24 h sur 24) dans une "
                       "phrase chaleureuse, le 15 ou le 112 en cas de danger immédiat, et tu restes dans la conversation. "
@@ -1043,7 +1046,9 @@ def api_analyse():
     infos = analyser(texte)
     if not infos["OK"]:
         return jsonify({"erreur": FILTRE_PAS_PRET}), 503
-    return jsonify({"meteo": infos["METEO"], "danger": infos["DANGER"] == "1"})
+    # « en finir avec les partiels » n'est pas un danger : même règle que pour Baro
+    danger = infos["DANGER"] == "1" and not en_finir_avec_autre_chose(texte)
+    return jsonify({"meteo": infos["METEO"], "danger": danger})
 
 
 @app.route("/api/meteo", methods=["POST"])

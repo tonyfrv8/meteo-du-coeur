@@ -39,6 +39,32 @@
     return ligne;
   }
 
+  // le bloc d'aide (3114, 15, 112) : il s'affiche DANS la conversation, sous le message inquiétant,
+  // et la page descend jusqu'à lui (avant, il était tout en haut, hors de l'écran)
+  let blocAide = null;
+  function montrerAide() {
+    if (blocAide === null) {
+      blocAide = document.createElement("div");
+      blocAide.className = "aide-conversation";
+      afficherAide(blocAide);
+    }
+    // s'il est déjà affiché plus haut, on le redescend sous le dernier message
+    fil.appendChild(blocAide);
+    blocAide.scrollIntoView({ block: "center" });
+  }
+
+  // vérification immédiate par le module C, sans attendre la réponse de Baro (qui prend quelques secondes)
+  let aideMontreePourCeMessage = false;
+  async function verifierTout(texte) {
+    const r = await envoyer("/api/analyse", { texte: texte });
+    if (r.danger === true) {
+      aideMontreePourCeMessage = true;
+      montrerAide();
+      // le petit "..." de Baro reste en dessous du bloc
+      if (attente && attente.parentNode === fil) fil.appendChild(attente);
+    }
+  }
+
   // la météo du jour, si la personne a rempli « Ma météo » aujourd'hui : Baro la reçoit pour mieux comprendre
   // (le serveur n'accepte que les zones et les météos connues)
   function meteoDuJour() {
@@ -59,14 +85,19 @@
     enCours = false;
     // le petit message "Attends la réponse de Baro" n'a plus lieu d'être
     if (info.textContent.indexOf("Attends") === 0) info.textContent = "";
-    if (r.danger) {
-      afficherAide(document.getElementById("aide-ia"));
+    // la modération de l'IA a vu un danger que le module C n'avait pas vu (phrase indirecte) :
+    // on montre le bloc maintenant, sous la réponse de Baro (une seule fois par conversation)
+    const dejaMontreAvant = blocAide !== null;
+    if (r.danger && !aideMontreePourCeMessage && !dejaMontreAvant) {
+      setTimeout(montrerAide, 0);
     }
     if (r.reponse) {
       // la signature prouve au serveur que c'est bien Baro qui a écrit ça
       historique.push({ role: "assistant", content: r.reponse, sig: r.sig });
       ajouter("assistant", r.reponse);
-      montrerPremiere(premiereFois("ia"));
+      // pas de petite fête quand quelqu'un ne va pas bien : on la garde juste en mémoire
+      const premiere = premiereFois("ia");
+      if (!r.danger && blocAide === null) montrerPremiere(premiere);
       proposerPause();
     } else {
       // le message n'a pas eu de réponse : on le retire pour que la conversation reste propre
@@ -92,6 +123,8 @@
     ajouter("user", texte);
     champ.value = "";
     champ.style.height = "";
+    aideMontreePourCeMessage = false;
+    verifierTout(texte);
     demander();
   });
 

@@ -67,32 +67,36 @@
   // Tout effacer : il faut toucher deux fois, pour ne pas le faire par erreur
   const bouton = document.getElementById("tout-effacer");
   const info = document.getElementById("info-effacer");
-  let confirmer = false;
-  let minuteur = null;
-  bouton.addEventListener("click", async function () {
-    if (!confirmer) {
-      confirmer = true;
-      bouton.textContent = "Sûr ? Touche encore pour tout effacer";
+  // un petit message qui s'efface tout seul après quelques secondes
+  let minuteurInfo = null;
+  function messagePassager(texte, secondes) {
+    clearTimeout(minuteurInfo);
+    info.textContent = texte;
+    minuteurInfo = setTimeout(function () {
+      if (info.textContent === texte) info.textContent = "";
+    }, secondes * 1000);
+  }
+
+  boutonAConfirmer(bouton, {
+    texteSur: "Sûr ? Touche encore pour tout effacer",
+    quandDemande: function () {
+      clearTimeout(minuteurInfo);
       info.textContent = "Ton journal, tes premières fois, ta météo du jour, tes rayons, tes discussions et tes posts du forum.";
-      // au bout de 6 secondes sans réponse, on annule
-      minuteur = setTimeout(function () {
-        confirmer = false;
-        bouton.textContent = "Tout effacer";
-        info.textContent = "";
-      }, 6000);
-      return;
+    },
+    quandAnnule: function () {
+      messagePassager("Rien n'a été effacé.", 3);
+    },
+    action: async function () {
+      bouton.disabled = true;
+      await toutEffacer();
+      bouton.textContent = "Tout effacer";
+      bouton.disabled = false;
+      messagePassager("C'est effacé, sur ton téléphone et chez nous.", 6);
+      changerCiel("");
+      afficherCarte();
+      afficherSemaine();
+      afficherCiel();
     }
-    clearTimeout(minuteur);
-    confirmer = false;
-    bouton.disabled = true;
-    await toutEffacer();
-    bouton.textContent = "Tout effacer";
-    bouton.disabled = false;
-    info.textContent = "C'est effacé, sur ton téléphone et chez nous.";
-    changerCiel("");
-    afficherCarte();
-    afficherSemaine();
-    afficherCiel();
   });
 
   afficherCarte();

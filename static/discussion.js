@@ -60,22 +60,16 @@
       s.type = "button";
       s.className = "lien-signaler";
       s.textContent = "Signaler";
-      // il faut toucher deux fois, pour ne pas signaler par erreur
-      s.addEventListener("click", async function () {
-        if (!s.dataset.confirmer) {
-          s.dataset.confirmer = "1";
-          s.textContent = "Sûr ? Touche encore pour signaler";
-          setTimeout(function () {
-            delete s.dataset.confirmer;
-            s.textContent = "Signaler";
-          }, 6000);
-          return;
+      // il faut toucher deux fois, pour ne pas signaler par erreur (avec un bouton Annuler)
+      boutonAConfirmer(s, {
+        texteSur: "Sûr ? Touche encore pour signaler",
+        action: async function () {
+          const r = await envoyer("/api/signaler-message", { jeton: monJeton(), message_id: m.id });
+          info.textContent = r.ok ? "C'est signalé. Le message est retiré, et l'équipe va le regarder."
+                                  : (r.erreur || "Signalement impossible.");
+          dejaAffiches = -1;
+          charger();
         }
-        const r = await envoyer("/api/signaler-message", { jeton: monJeton(), message_id: m.id });
-        info.textContent = r.ok ? "C'est signalé. Le message est retiré, et l'équipe va le regarder."
-                                : (r.erreur || "Signalement impossible.");
-        dejaAffiches = -1;
-        charger();
       });
       ligne.appendChild(s);
     }
@@ -160,20 +154,12 @@
 
   // bloquer : il faut cliquer deux fois, pour ne pas le faire par erreur
   const bloquer = document.getElementById("bloquer");
-  let confirmer = false;
-  bloquer.addEventListener("click", async function () {
-    if (!confirmer) {
-      confirmer = true;
-      bloquer.textContent = "Sûr ? Touche encore pour bloquer";
-      // au bout de 6 secondes sans réponse, on annule
-      setTimeout(function () {
-        confirmer = false;
-        bloquer.textContent = "Bloquer et fermer la discussion";
-      }, 6000);
-      return;
+  boutonAConfirmer(bloquer, {
+    texteSur: "Sûr ? Touche encore pour bloquer",
+    action: async function () {
+      await envoyer("/api/bloquer", { jeton: monJeton(), discussion_id: id });
+      charger();
     }
-    await envoyer("/api/bloquer", { jeton: monJeton(), discussion_id: id });
-    charger();
   });
 
   // "Devenir amis ?"

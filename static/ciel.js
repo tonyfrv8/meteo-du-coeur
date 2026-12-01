@@ -433,24 +433,18 @@
         s.type = "button";
         s.className = "lien-signaler";
         s.textContent = "Signaler";
-        // il faut toucher deux fois, pour ne pas signaler par erreur
-        s.addEventListener("click", async function () {
-          if (!s.dataset.confirmer) {
-            s.dataset.confirmer = "1";
-            s.textContent = "Sûr ? Touche encore pour signaler";
-            confirmationEnCours = true;
-            // au bout de 6 secondes sans réponse, on annule
-            setTimeout(function () {
-              delete s.dataset.confirmer;
-              s.textContent = "Signaler";
-              confirmationEnCours = false;
-            }, 6000);
-            return;
+        // il faut toucher deux fois, pour ne pas signaler par erreur (avec un bouton Annuler)
+        boutonAConfirmer(s, {
+          texteSur: "Sûr ? Touche encore pour signaler",
+          // pendant qu'on hésite, le ciel ne se recharge pas (sinon le bouton disparaîtrait)
+          quandDemande: function () { confirmationEnCours = true; },
+          quandAnnule: function () { confirmationEnCours = false; },
+          action: async function () {
+            confirmationEnCours = false;
+            await envoyer("/api/signaler", { jeton: monJeton(), rayon_id: rayon.id });
+            document.getElementById("mercis").textContent = "C'est signalé. Le rayon est retiré et on va le regarder.";
+            chargerRecus();
           }
-          confirmationEnCours = false;
-          await envoyer("/api/signaler", { jeton: monJeton(), rayon_id: rayon.id });
-          document.getElementById("mercis").textContent = "C'est signalé. Le rayon est retiré et on va le regarder.";
-          chargerRecus();
         });
         actions.appendChild(s);
         // après le merci : "On continue ?"

@@ -21,6 +21,53 @@ function changerCiel(meteo) {
   }
 }
 
+// Un bouton qui demande confirmation avant une action qu'on ne peut pas défaire (effacer, signaler, bloquer).
+// 1re touche : le bouton demande « Sûr ? » et un bouton « Annuler » apparaît juste à côté.
+// 2e touche : l'action se fait. Annuler, ou 8 secondes sans rien faire : tout redevient comme avant.
+// options : texteSur (le texte « Sûr ? »), action (ce qu'on fait), quandDemande et quandAnnule (facultatifs)
+function boutonAConfirmer(bouton, options) {
+  const texteDeBase = bouton.textContent;
+  let annuler = null;
+  let minuteur = null;
+
+  function enleverAnnuler() {
+    clearTimeout(minuteur);
+    delete bouton.dataset.sur;
+    if (annuler !== null) {
+      annuler.remove();
+      annuler = null;
+    }
+  }
+
+  function revenir() {
+    enleverAnnuler();
+    bouton.textContent = texteDeBase;
+    if (options.quandAnnule) options.quandAnnule();
+  }
+
+  bouton.addEventListener("click", async function () {
+    if (bouton.dataset.sur !== "oui") {
+      bouton.dataset.sur = "oui";
+      bouton.textContent = options.texteSur;
+      annuler = document.createElement("button");
+      annuler.type = "button";
+      // le bouton Annuler prend le même style que le bouton d'origine (lien ou gros bouton)
+      annuler.className = bouton.classList.contains("btn") ? "btn verre petit" : "lien-signaler";
+      annuler.textContent = "Annuler";
+      annuler.addEventListener("click", function () {
+        revenir();
+        bouton.focus();
+      });
+      bouton.insertAdjacentElement("afterend", annuler);
+      if (options.quandDemande) options.quandDemande();
+      minuteur = setTimeout(revenir, 8000);
+      return;
+    }
+    enleverAnnuler();
+    await options.action(bouton);
+  });
+}
+
 // Le jeton anonyme : créé une fois et gardé dans le navigateur
 function monJeton() {
   let jeton = null;

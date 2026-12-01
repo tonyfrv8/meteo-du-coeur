@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titre %}Scanne et pose ta météo, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre ecran-qr">
+  <div class="verre carte-qr">
+    <div class="qr" id="qr" role="img" aria-label="QR code vers la page Ma météo"></div>
+    <p class="adresse" id="adresse"></p>
+  </div>
+  <div>
+    <h1>Scanne, et pose ta météo</h1>
+    <p class="accroche">Ça prend 30 secondes, c'est anonyme, et ta météo apparaît dans le ciel du campus, sur l'écran.</p>
+    <p class="compteur"><b id="compteur">0</b> <span id="compteur-texte">météo partagée aujourd'hui</span></p>
+    <div class="boutons"><a class="btn mangue" href="/ciel">Voir le ciel en direct</a></div>
+    <p class="info" id="avertissement" hidden>Attention : l'adresse 127.0.0.1 ne marche que sur ton ordinateur. Pour que le public puisse scanner, il faut que le site soit en ligne.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='qrcode.js') }}"></script>
+<script src="{{ url_for('static', filename='qr_page.js') }}"></script>
+{% endblock %}

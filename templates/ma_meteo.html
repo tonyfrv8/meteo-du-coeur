@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titre %}Ma météo, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre tete">
+  <p class="date" id="date-jour"></p>
+  <h1>Ton île aujourd'hui</h1>
+  <p class="accroche">Touche une zone de la carte, ou réponds aux questions.</p>
+</section>
+
+<section class="cadre atelier">
+  <div class="verre carte-ile interactive">
+    {% include "carte_ile.html" %}
+  </div>
+
+  <div class="colonne">
+    <div class="verre">
+      <div class="onglets" id="onglets" role="group" aria-label="Les 5 zones"></div>
+      <h2 class="question" id="question" aria-live="polite"></h2>
+      <div class="tuiles" id="tuiles"></div>
+      <p class="progres" id="progres"></p>
+      <button class="bouton-orage" id="bouton-orage" type="button" data-respirer hidden>
+        <img src="{{ url_for('static', filename='emoji/orage.webp') }}" alt="" width="34" height="34">Ça va pas trop ? Respire une minute avec nous
+      </button>
+    </div>
+
+    <div class="verre">
+      <label class="champ" for="note" style="margin-top:0">Tu veux en dire plus ?</label>
+      <p class="info" id="aide-note">Ta note reste sur ton téléphone. On la relit juste une fois pour veiller sur toi, sans jamais la garder.</p>
+      <textarea id="note" rows="3" maxlength="600" aria-describedby="aide-note" placeholder="Ex : grosse semaine de partiels, mais super soirée avec les potes"></textarea>
+
+      <label class="interrupteur">
+        <input type="checkbox" role="switch" id="consentement">
+        <span class="piste" aria-hidden="true"></span>
+        <span>Montrer ma météo dans le ciel du campus (sans mon nom)</span>
+      </label>
+      <label class="interrupteur">
+        <input type="checkbox" role="switch" id="accepte-rayons">
+        <span class="piste" aria-hidden="true"></span>
+        <span>Recevoir des rayons de soleil des autres étudiants</span>
+      </label>
+
+      <button class="btn mangue" id="enregistrer" type="button">Publier mon bulletin</button>
+      <p class="info" id="info" aria-live="polite"></p>
+      <p class="premiere" id="premiere" hidden></p>
+      <div id="resultat" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cadre bas-meteo">
+  <div class="verre">
+    <h3>Ta semaine</h3>
+    <p class="info">Gardée seulement sur ce téléphone.</p>
+    <ol class="semaine" id="semaine" aria-label="Ta semaine"></ol>
+  </div>
+  <div class="verre">
+    <h3>Tes premières fois</h3>
+    <p class="info">Ils se débloquent au fur et à mesure.</p>
+    <ol class="stickers" id="stickers"></ol>
+  </div>
+  <div class="verre">
+    <h3>Ta personne de confiance</h3>
+    <p class="info">Si tes dernières météos sont sous la pluie, le site te proposera de lui écrire.</p>
+    <label class="cache" for="confiance">Son prénom</label>
+    <input id="confiance" type="text" maxlength="40" placeholder="Ex : Maman, Kévin, ma prof référente">
+    <div class="boutons" style="margin-top:12px"><button class="btn verre petit" id="garder-confiance" type="button">Enregistrer</button></div>
+    <p class="info" id="info-confiance" aria-live="polite"></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='ma_meteo.js') }}"></script>
+{% endblock %}

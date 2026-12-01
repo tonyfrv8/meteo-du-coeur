@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17102f">
+<title>{% block titre %}Météo du cœur{% endblock %}</title>
+<meta name="description" content="Pose ta météo du jour, zone par zone, et envoie un rayon de soleil aux étudiants qui sont sous la pluie. Anonyme, projet d'étudiants de l'Université de La Réunion.">
+<!-- l'aperçu quand on envoie le lien sur WhatsApp, Snap, Insta... -->
+<meta property="og:title" content="Météo du cœur">
+<meta property="og:description" content="Il fait quel temps dans ta tête ? Pose ta météo et envoie un rayon de soleil à ceux qui sont sous la pluie.">
+<!-- projet étudiant : on ne veut pas apparaître dans Google -->
+<meta name="robots" content="noindex">
+<link rel="preload" href="{{ url_for('static', filename='fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{{ url_for('static', filename='emoji/nuageux.webp') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="page-{{ page }}">
+<!-- Le fond de toutes les pages : un ciel qui prend la couleur de ta météo -->
+<div class="fond" aria-hidden="true"></div>
+<a class="sauter" href="#contenu">Aller au contenu</a>
+
+<header class="haut">
+  <a class="marque" href="/">
+    <img src="{{ url_for('static', filename='emoji/nuageux.webp') }}" alt="" width="34" height="34">
+    <span>météo du cœur</span>
+  </a>
+</header>
+
+<main id="contenu">
+{% block contenu %}{% endblock %}
+</main>
+
+<footer class="bas">
+  <p>Besoin de parler à quelqu'un ? Le <a href="tel:3114">3114</a> répond gratuitement, jour et nuit. <button class="lien-aide" id="ouvrir-aide" type="button">Numéros utiles</button></p>
+  <p>Projet étudiant de L2 Info à l'Université de La Réunion (SAE, compétence Cœur des 7C, pour LIANA). Emojis 3D de Microsoft (Fluent Emoji, licence MIT).</p>
+</footer>
+
+<!-- Le menu, en bas comme dans une appli -->
+<nav class="dock" aria-label="Menu principal">
+  <a href="/" {% if page == 'accueil' %}aria-current="page"{% endif %}>
+    <img src="{{ url_for('static', filename='emoji/ile.webp') }}" alt="" width="30" height="30"><span>Accueil</span>
+  </a>
+  <a href="/ma-meteo" {% if page == 'ma_meteo' %}aria-current="page"{% endif %}>
+    <img src="{{ url_for('static', filename='emoji/nuageux.webp') }}" alt="" width="30" height="30"><span>Ma météo</span>
+  </a>
+  <a href="/ciel" {% if page == 'ciel' %}aria-current="page"{% endif %}>
+    <img src="{{ url_for('static', filename='emoji/arc.webp') }}" alt="" width="30" height="30"><span>Le ciel</span>
+  </a>
+  <a href="/ia" {% if page == 'ia' %}aria-current="page"{% endif %}>
+    <img src="{{ url_for('static', filename='emoji/soleil-visage.webp') }}" alt="" width="30" height="30"><span>Baro</span>
+  </a>
+</nav>
+
+<!-- La fenêtre "Besoin de parler ?", accessible depuis toutes les pages -->
+<dialog id="fenetre-aide" class="feuille" aria-labelledby="titre-aide">
+  <form method="dialog">
+    <img src="{{ url_for('static', filename='emoji/telephone.webp') }}" alt="" width="64" height="64">
+    <h2 id="titre-aide">Besoin de parler à quelqu'un maintenant ?</h2>
+    <a class="gros-numero" href="tel:3114">3114</a>
+    <p>C'est gratuit, ça répond jour et nuit, et au bout du fil ce sont des pros.</p>
+    <p>En cas d'urgence : le <a href="tel:15">15</a> ou le <a href="tel:112">112</a>.</p>
+    <button class="btn verre" value="fermer">Fermer</button>
+  </form>
+</dialog>
+
+<!-- Le bouton orage : respirer une minute (cohérence cardiaque, 5 s pour inspirer, 5 s pour expirer) -->
+<dialog id="fenetre-souffle" class="feuille" aria-labelledby="titre-souffle">
+  <form method="dialog">
+    <h2 id="titre-souffle">On respire un coup</h2>
+    <p class="info">Suis le cercle : il grandit quand tu inspires, il rétrécit quand tu expires.</p>
+    <div class="souffle" aria-hidden="true"><div class="rond-souffle" id="rond-souffle"></div></div>
+    <p class="consigne-souffle" id="consigne-souffle" aria-live="polite">Prêt ?</p>
+    <p class="info" id="compte-souffle"></p>
+    <div class="boutons">
+      <button class="btn mangue" id="relancer-souffle" type="button">Encore une minute</button>
+      <button class="btn verre" value="fermer">Fermer</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="modele-aide">
+  <div class="aide" role="alert">
+    <img src="{{ url_for('static', filename='emoji/telephone.webp') }}" alt="" width="56" height="56">
+    <div>
+      <h2>Tu n'as pas à rester seul avec ça</h2>
+      <p>Appelle le <a href="tel:3114">3114</a>. C'est gratuit, ça répond jour et nuit, et ce sont des pros.</p>
+      <p>En cas d'urgence : le <a href="tel:15">15</a> ou le <a href="tel:112">112</a>.</p>
+      <p>Et si tu peux, envoie un message maintenant à quelqu'un en qui t'as confiance.</p>
+      <button class="btn verre petit" type="button" data-respirer>Respirer une minute avec nous</button>
+    </div>
+  </div>
+</template>
+
+<script src="{{ url_for('static', filename='commun.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

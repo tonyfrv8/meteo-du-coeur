@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="cadre hero">
+  <div>
+    <h1>Il fait quel temps dans ta tête&nbsp;?</h1>
+    <p class="accroche">Chez nous, il peut y avoir du soleil à Saint-Gilles et de la pluie à Saint-Benoît le même jour. Dans ta vie, c'est pareil. Pose ta météo, et envoie un rayon de soleil à ceux qui sont sous la pluie.</p>
+    <div class="boutons">
+      <a class="btn mangue" href="/ma-meteo">Poser ma météo</a>
+      <a class="btn verre" href="/ciel">Voir le ciel du campus</a>
+    </div>
+    <p class="vivant" id="vivant" hidden><span class="point"></span><span id="texte-vivant"></span></p>
+  </div>
+  <div class="carte-ile apercu">
+    {% include "carte_ile.html" %}
+  </div>
+</section>
+
+<section class="cadre bento">
+  <article class="verre b-meteo">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/nuageux.webp') }}" alt="" width="56" height="56">
+    <h2>Ta météo, zone par zone</h2>
+    <p>Famille, études, potes, amour, toi. Tu mets le temps qu'il fait dans chaque coin, et ton journal reste sur ton téléphone.</p>
+    <ol class="semaine" id="semaine" aria-label="Ta semaine"></ol>
+    <div class="lien"><a class="btn mangue petit" href="/ma-meteo">Poser ma météo</a></div>
+  </article>
+
+  <article class="verre b-ciel">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/arc.webp') }}" alt="" width="56" height="56">
+    <h3>Le ciel du campus</h3>
+    <p>Tu vois qui est au soleil et qui est sous la pluie aujourd'hui. Personne n'a de nom.</p>
+    <div class="mini-comptes" id="mini-comptes"></div>
+    <div class="lien"><a class="btn verre petit" href="/ciel">Voir le ciel</a></div>
+  </article>
+
+  <article class="verre b-ia">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/soleil-visage.webp') }}" alt="" width="56" height="56">
+    <h3>Baro t'écoute</h3>
+    <div class="apercu-chat" aria-hidden="true">
+      <span class="ia">Raconte-moi ta journée.</span>
+      <span class="moi">Grosse semaine de partiels...</span>
+    </div>
+    <p>Tu lui racontes ta journée, il te juge pas, et rien n'est enregistré. Baro, parce qu'il mesure la pression.</p>
+    <div class="lien"><a class="btn verre petit" href="/ia">Parler à Baro</a></div>
+  </article>
+
+  <article class="verre b-donnees">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/cadenas.webp') }}" alt="" width="56" height="56">
+    <h3>Ce qu'on garde, et ce qu'on garde pas</h3>
+    <p>Ton journal reste sur ton téléphone. Nous, on garde juste ta météo du jour (sans ton nom), tes rayons de soleil et tes discussions, 7 jours max. Quand tu parles à Baro, l'IA du site, tes numéros, mails et pseudos sont cachés avant l'envoi.</p>
+    <div class="lien">
+      <button class="btn danger petit" id="tout-effacer" type="button">Tout effacer</button>
+      <p class="info" id="info-effacer" aria-live="polite"></p>
+    </div>
+  </article>
+
+  <article class="verre b-coeur">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/boussole.webp') }}" alt="" width="56" height="56">
+    <div>
+      <h3>Ce que ça fait travailler : la compétence Cœur des 7C (LIANA)</h3>
+      <div class="puces">
+        <span class="puce">Nommer ce que tu ressens</span>
+        <span class="puce">Faire attention aux autres</span>
+        <span class="puce">Te sentir écouté</span>
+        <span class="puce">Pas de note, pas de classement</span>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='accueil.js') }}"></script>
+{% endblock %}

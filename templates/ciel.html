@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titre %}Ciel du campus, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="scene-ciel">
+  <div class="cadre">
+    <h1>Le ciel du campus</h1>
+    <p class="accroche" id="bulletin-campus"></p>
+    <p class="info" id="resume"></p>
+  </div>
+  <svg class="scene" id="scene" viewBox="0 0 1000 360" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Le ciel du campus : une icône par étudiant qui a partagé sa météo"></svg>
+  <div class="cadre">
+    <p class="indice" id="indice" hidden>Touche un nuage qui pleut pour lui envoyer un rayon de soleil.</p>
+    <div id="comptes" class="comptes" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="cadre deux-col">
+  <div>
+    <h2>Ils attendent un rayon</h2>
+    <p class="info">Ces étudiants sont sous la pluie et ont dit oui pour recevoir un petit mot.</p>
+    <p class="info" id="partage-dabord" hidden>Pour envoyer un rayon, partage d'abord ta météo du jour sur <a href="/ma-meteo">Ma météo</a>.</p>
+    <div id="nuages" class="nuages"></div>
+  </div>
+  <div>
+    <h2>Tes rayons reçus</h2>
+    <div id="recus"></div>
+    <p class="info" id="mercis"></p>
+    <p class="premiere" id="premiere" hidden></p>
+    <div id="aide-ciel"></div>
+
+    <h2 class="sous-partie">Tes rayons envoyés</h2>
+    <p class="info">Après un merci, vous pouvez continuer à discuter, si vous dites oui tous les deux.</p>
+    <div id="envoyes"></div>
+
+    <h2 class="sous-partie">Tes discussions</h2>
+    <div id="discussions"></div>
+
+    <div class="verre regles">
+      <h3>Les règles du ciel</h3>
+      <ul>
+        <li>Ici, on se donne de la force : zéro insulte, zéro moquerie, que des bonnes ondes.</li>
+        <li>Personne ne sait qui tu es. Les numéros, mails et pseudos sont cachés automatiquement.</li>
+        <li>Discuter, puis devenir amis : à chaque fois, seulement si vous dites oui tous les deux.</li>
+        <li>Un message te met mal à l'aise ? Signale-le. Au bout de 3 signalements, la personne ne peut plus envoyer de rayons ni de messages.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<dialog id="fenetre" class="feuille" aria-labelledby="titre-fenetre">
+  <form method="dialog" id="form-rayon">
+    <div class="titre-icone">
+      <img src="{{ url_for('static', filename='emoji/soleil.webp') }}" alt="" width="52" height="52">
+      <h2 id="titre-fenetre">Envoyer un rayon de soleil</h2>
+    </div>
+    <p class="info">Prends une phrase ou écris la tienne. Ton message passe par un filtre automatique avant de partir.</p>
+    <div id="phrases" class="phrases"></div>
+    <label class="champ" for="texte-rayon">Ton message</label>
+    <textarea id="texte-rayon" rows="3" maxlength="200" placeholder="200 caractères max"></textarea>
+    <p class="info" id="info-rayon" aria-live="polite"></p>
+    <div class="boutons">
+      <button class="btn mangue" id="envoyer-rayon" type="button">Envoyer</button>
+      <button class="btn verre" value="annuler" formnovalidate>Fermer</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='ciel.js') }}"></script>
+{% endblock %}

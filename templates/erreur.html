@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre etroit page-erreur">
+  <img src="{{ url_for('static', filename='emoji/nuageux.webp') }}" alt="" width="96" height="96">
+  <h1>{{ titre }}</h1>
+  <p class="accroche">{{ texte }}</p>
+  <div class="boutons"><a class="btn mangue" href="/">Retour à l'accueil</a></div>
+</section>
+{% endblock %}

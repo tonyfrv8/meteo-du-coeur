@@ -1,0 +1,14 @@
+# La base contient les météos et les messages des étudiants : jamais sur GitHub
+meteo.db
+meteo.db-wal
+meteo.db-shm
+
+# Fichiers créés tout seuls (Python et la compilation du module C) :
+# chacun les refait sur son ordi
+__pycache__/
+*.pyc
+module_c/meteo
+module_c/meteo.exe
+
+# Au cas où : la clé Mistral ne doit jamais être dans un fichier du projet
+.env

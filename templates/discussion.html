@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Discussion, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre etroit">
+  <div class="verre entete-ia">
+    <img src="{{ url_for('static', filename='emoji/bulle.webp') }}" alt="" width="58" height="58">
+    <div>
+      <h1>Discussion anonyme</h1>
+      <p>Vous vous êtes dit oui tous les deux.</p>
+    </div>
+    <button class="btn mangue petit" id="bouton-amis" type="button">
+      <img src="{{ url_for('static', filename='emoji/amis.webp') }}" alt="" width="24" height="24"><span>Devenir amis ?</span>
+    </button>
+  </div>
+  <p class="mention-ia">Personne ne sait qui vous êtes : les numéros, mails et pseudos sont cachés automatiquement. Tes messages passent par un filtre, et la discussion s'efface au bout de 7 jours.</p>
+
+  <div id="etat"></div>
+  <div id="aide-disc"></div>
+  <div id="fil" class="fil" aria-live="polite"></div>
+
+  <form id="form-msg" class="barre-msg">
+    <label class="cache" for="message">Ton message</label>
+    <textarea id="message" rows="1" maxlength="500" placeholder="Écris ici..."></textarea>
+    <button class="envoyer-rond" type="submit" aria-label="Envoyer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L20 4 L14 20 L11.5 13 Z" fill="#2b1a00"/></svg>
+    </button>
+  </form>
+  <p class="info" id="info-msg" aria-live="polite"></p>
+  <div class="bas-discussion">
+    <a href="/ciel">Retour au ciel</a>
+    <button class="lien-signaler" id="bloquer" type="button">Bloquer et fermer la discussion</button>
+  </div>
+</section>
+
+<dialog id="fenetre-amis" class="feuille" aria-labelledby="titre-amis">
+  <form method="dialog">
+    <div class="titre-icone">
+      <img src="{{ url_for('static', filename='emoji/amis.webp') }}" alt="" width="52" height="52">
+      <h2 id="titre-amis">Devenir amis ?</h2>
+    </div>
+    <p>Si vous dites oui tous les deux, le site vous propose de vous voir sur le campus. Si l'autre ne dit pas oui, il ne se passe rien, et personne n'est prévenu.</p>
+    <label class="interrupteur">
+      <input type="checkbox" role="switch" id="majeur">
+      <span class="piste" aria-hidden="true"></span>
+      <span>J'ai 18 ans ou plus</span>
+    </label>
+    <p class="info" id="info-amis" aria-live="polite"></p>
+    <div class="boutons">
+      <button class="btn mangue" id="dire-oui" type="button">Dire oui</button>
+      <button class="btn verre" value="annuler">Pas maintenant</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='discussion.js') }}"></script>
+{% endblock %}

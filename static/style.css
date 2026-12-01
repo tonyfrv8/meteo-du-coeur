@@ -598,16 +598,51 @@ details.conseils-amis { display: block; }
 }
 .bouton-orage:hover { background: rgba(106, 74, 156, .55); }
 #fenetre-souffle form { text-align: center; display: grid; justify-items: center; }
-.souffle { width: 220px; height: 220px; display: grid; place-items: center; margin: 14px 0 6px; }
+.ecran-souffle { width: 100%; display: grid; justify-items: center; }
+.rythmes { display: grid; gap: 8px; width: 100%; margin: 12px 0 4px; }
+.rythme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--bord);
+  color: var(--doux);
+  font: inherit;
+  font-size: .9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.rythme strong { display: block; color: var(--texte); font-size: 1rem; }
+.rythme:hover { background: rgba(255, 255, 255, .12); }
+.rythme[aria-pressed="true"] { border-color: var(--mangue); background: rgba(255, 197, 71, .14); }
+.petit-texte { font-size: .85rem; margin-top: 4px; }
+#fenetre-souffle .boutons { justify-content: center; }
+.souffle { position: relative; width: 220px; height: 220px; display: grid; place-items: center; margin: 14px 0 6px; }
+/* le cercle en pointillés : la taille à atteindre en fin d'inspiration */
+.cible-souffle {
+  position: absolute;
+  width: 198px;
+  height: 198px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 197, 71, .45);
+}
 .rond-souffle {
   width: 90px;
   height: 90px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff3c4, var(--mangue) 45%, #ff9d5c);
   box-shadow: 0 0 40px rgba(255, 197, 71, .45);
-  transition: transform 5s ease-in-out;
+  will-change: transform;
 }
-.rond-souffle.grand { transform: scale(2.2); }
+/* le chiffre des secondes, posé au-dessus du soleil (il ne grossit pas avec lui) */
+.chiffre-souffle {
+  position: absolute;
+  font: 800 2.4rem var(--titre);
+  color: #3a2200;
+}
 .consigne-souffle { font: 800 1.5rem var(--titre); margin: 6px 0 0; }
 
 /* ---------- la page QR code ---------- */

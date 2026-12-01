@@ -64,17 +64,45 @@
   </form>
 </dialog>
 
-<!-- Le bouton orage : respirer une minute (cohérence cardiaque, 5 s pour inspirer, 5 s pour expirer) -->
+<!-- Le bouton orage : respirer (cohérence cardiaque, 5 s pour inspirer, 5 s pour expirer).
+     Repris du cours 7C « Le Cœur et l'IA » : la question du rythme du cœur et la méthode 3-6-5 -->
 <dialog id="fenetre-souffle" class="feuille" aria-labelledby="titre-souffle">
   <form method="dialog">
-    <h2 id="titre-souffle">On respire un coup</h2>
-    <p class="info">Suis le cercle : il grandit quand tu inspires, il rétrécit quand tu expires.</p>
-    <div class="souffle" aria-hidden="true"><div class="rond-souffle" id="rond-souffle"></div></div>
-    <p class="consigne-souffle" id="consigne-souffle" aria-live="polite">Prêt ?</p>
-    <p class="info" id="compte-souffle"></p>
-    <div class="boutons">
-      <button class="btn mangue" id="relancer-souffle" type="button">Encore une minute</button>
-      <button class="btn verre" value="fermer">Fermer</button>
+    <h2 id="titre-souffle">À quel rythme bat ton cœur ?</h2>
+
+    <!-- 1. avant l'exercice -->
+    <div id="souffle-avant" class="ecran-souffle">
+      <p class="info">Pas de bonne réponse : y répondre, c'est déjà écouter ton cœur.</p>
+      <div class="rythmes" id="rythmes-avant" role="group" aria-label="Ton cœur avant l'exercice"></div>
+      <div class="boutons">
+        <button class="btn mangue" type="button" data-duree="1">Respirer 1 minute</button>
+        <button class="btn verre" type="button" data-duree="5">Respirer 5 minutes</button>
+      </div>
+      <p class="info petit-texte">La méthode 3-6-5 : 3 fois par jour, 6 respirations par minute, pendant 5 minutes.</p>
+    </div>
+
+    <!-- 2. pendant l'exercice -->
+    <div id="souffle-pendant" class="ecran-souffle" hidden>
+      <p class="info">Suis le soleil : il grandit jusqu'au cercle quand tu inspires (5 secondes), il redescend quand tu expires (5 secondes).</p>
+      <div class="souffle" aria-hidden="true">
+        <div class="cible-souffle"></div>
+        <div class="rond-souffle" id="rond-souffle"></div>
+        <div class="chiffre-souffle" id="chiffre-souffle"></div>
+      </div>
+      <p class="consigne-souffle" id="consigne-souffle" aria-live="polite">Prêt ?</p>
+      <p class="info" id="compte-souffle"></p>
+      <p class="info petit-texte">Si respirer comme ça te gêne, respire simplement à ton rythme.</p>
+      <div class="boutons"><button class="btn verre" type="button" id="arreter-souffle">Arrêter</button></div>
+    </div>
+
+    <!-- 3. après l'exercice -->
+    <div id="souffle-apres" class="ecran-souffle" hidden>
+      <div class="rythmes" id="rythmes-apres" role="group" aria-label="Ton cœur après l'exercice"></div>
+      <p class="info" id="bilan-souffle" aria-live="polite"></p>
+      <div class="boutons">
+        <button class="btn mangue" type="button" id="relancer-souffle">Encore une fois</button>
+        <button class="btn verre" value="fermer">Fermer</button>
+      </div>
     </div>
   </form>
 </dialog>

@@ -188,56 +188,188 @@ async function toutEffacer() {
   }
 }
 
-// ---------- le bouton orage : respirer une minute ----------
+// ---------- le bouton orage : respirer ----------
 // cohérence cardiaque : 6 respirations par minute (5 s pour inspirer, 5 s pour expirer)
-let minuteurSouffle = null;
+// repris du cours 7C « Le Cœur et l'IA » : 1 minute, ou 5 minutes (méthode 3-6-5)
+let rythmeAvant = null;
+let rythmeApres = null;
 
-function lancerSouffle() {
+// les 3 rythmes du cœur du cours, avec une météo pour chacun
+const RYTHMES = ["turbo", "avion", "coherence"];
+const NOMS_RYTHME = { turbo: "Mode turbo", avion: "Mode avion", coherence: "En cohérence" };
+const DETAILS_RYTHME = {
+  turbo: "Ça s'emballe, ça stresse",
+  avion: "Je sens pas grand-chose, pilote auto",
+  coherence: "Calme, présent, prêt à décider"
+};
+const EMOJI_RYTHME = { turbo: "orage", avion: "nuageux", coherence: "soleil" };
+// pour écrire « du mode turbo » et « à la cohérence »
+const DEPUIS_RYTHME = { turbo: "du mode turbo", avion: "du mode avion", coherence: "de la cohérence" };
+const VERS_RYTHME = { turbo: "au mode turbo", avion: "au mode avion", coherence: "à la cohérence" };
+
+function montrerEcranSouffle(nom) {
+  const titres = { avant: "À quel rythme bat ton cœur ?", pendant: "On respire un coup", apres: "Et maintenant, ton cœur ?" };
+  document.getElementById("titre-souffle").textContent = titres[nom];
+  document.getElementById("souffle-avant").hidden = nom !== "avant";
+  document.getElementById("souffle-pendant").hidden = nom !== "pendant";
+  document.getElementById("souffle-apres").hidden = nom !== "apres";
+}
+
+function dessinerRythmes(zone, quand) {
+  zone.innerHTML = "";
+  for (let i = 0; i < RYTHMES.length; i++) {
+    const r = RYTHMES[i];
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rythme";
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = emoji(EMOJI_RYTHME[r], 34) + "<span><strong>" + NOMS_RYTHME[r] + "</strong>" + DETAILS_RYTHME[r] + "</span>";
+    b.addEventListener("click", function () {
+      // un seul choix à la fois
+      const boutons = zone.querySelectorAll(".rythme");
+      for (let j = 0; j < boutons.length; j++) boutons[j].setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-pressed", "true");
+      if (quand === "avant") {
+        rythmeAvant = r;
+      } else {
+        rythmeApres = r;
+        afficherBilan();
+      }
+    });
+    zone.appendChild(b);
+  }
+}
+
+function afficherBilan() {
+  let texte = "";
+  if (rythmeAvant === null) {
+    texte = "Merci d'avoir pris ce moment pour toi.";
+  } else if (rythmeAvant === rythmeApres) {
+    if (rythmeApres === "coherence") {
+      texte = "Toujours en cohérence. Garde ce calme avec toi.";
+    } else {
+      texte = "Pareil qu'avant ? C'est normal, ça vient avec l'habitude. Essaie 3 fois par jour : matin, midi et soir.";
+    }
+  } else {
+    texte = "Ton cœur est passé " + DEPUIS_RYTHME[rythmeAvant] + " " + VERS_RYTHME[rythmeApres] + ".";
+    if (rythmeApres === "coherence") texte += " Bien joué.";
+  }
+  if (rythmeApres === "turbo") {
+    texte += " Si ça reste lourd, en parler aide : le 3114 répond gratuitement, jour et nuit.";
+  }
+  document.getElementById("bilan-souffle").textContent = texte;
+}
+
+function finirSouffle() {
+  souffleEnCours = false;
+  document.getElementById("rond-souffle").style.transform = "scale(1)";
+  rythmeApres = null;
+  document.getElementById("bilan-souffle").textContent = "";
+  dessinerRythmes(document.getElementById("rythmes-apres"), "apres");
+  montrerEcranSouffle("apres");
+  document.getElementById("relancer-souffle").focus();
+}
+
+// petite vibration au changement (inspire / expire), sur les téléphones qui savent le faire
+function vibrer() {
+  try {
+    if (navigator.vibrate) navigator.vibrate(40);
+  } catch (e) {
+    // pas grave
+  }
+}
+
+// Le rythme de la cohérence cardiaque : un cycle de 10 secondes = 1 respiration
+// 5 s pour inspirer (le soleil grandit), 5 s pour expirer (il redescend).
+// Tout est calculé à partir de l'heure de départ : le rythme ne se décale jamais.
+const DUREE_PHASE = 5000;
+let souffleEnCours = false;
+// numéro de l'exercice en cours : si on relance, l'ancien s'arrête tout seul
+let numeroSouffle = 0;
+
+function lancerSouffle(minutes) {
   const rond = document.getElementById("rond-souffle");
+  const chiffre = document.getElementById("chiffre-souffle");
   const consigne = document.getElementById("consigne-souffle");
   const compte = document.getElementById("compte-souffle");
-  const relancer = document.getElementById("relancer-souffle");
-  let etape = 0;   // 12 étapes de 5 secondes = 6 respirations
-  relancer.hidden = true;
-  clearInterval(minuteurSouffle);
+  const total = minutes * 6;                 // 6 respirations par minute
+  const dureeTotale = total * 2 * DUREE_PHASE;
+  // si la personne a demandé moins d'animations, le soleil ne bouge pas (le chiffre et le texte restent)
+  const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const debut = performance.now();
+  let dernierePhase = -1;
+  let derniereSeconde = -1;
 
-  function suivante() {
-    if (etape >= 12) {
-      clearInterval(minuteurSouffle);
-      rond.classList.remove("grand");
-      consigne.textContent = "Bien joué. Comment tu te sens ?";
-      compte.textContent = "";
-      relancer.hidden = false;
+  souffleEnCours = true;
+  numeroSouffle++;
+  const monNumero = numeroSouffle;
+  montrerEcranSouffle("pendant");
+  document.getElementById("arreter-souffle").focus();
+
+  function image(maintenant) {
+    if (!souffleEnCours || monNumero !== numeroSouffle) return;
+    const ecoule = maintenant - debut;
+    if (ecoule >= dureeTotale) {
+      finirSouffle();
       return;
     }
-    if (etape % 2 === 0) {
-      rond.classList.add("grand");
-      consigne.textContent = "Inspire par le nez...";
-    } else {
-      rond.classList.remove("grand");
-      consigne.textContent = "Expire doucement...";
+    const phase = Math.floor(ecoule / DUREE_PHASE);        // 0, 1, 2, 3...
+    const dansPhase = ecoule % DUREE_PHASE;                 // de 0 à 4999 ms
+    const inspire = phase % 2 === 0;
+
+    // taille du soleil : une courbe douce (lente au début et à la fin, comme un vrai souffle)
+    let avance = (1 - Math.cos(Math.PI * dansPhase / DUREE_PHASE)) / 2;   // de 0 à 1
+    if (!inspire) avance = 1 - avance;
+    if (!sansAnimation) rond.style.transform = "scale(" + (1 + 1.2 * avance) + ")";
+
+    // le texte change seulement quand on passe d'inspire à expire
+    if (phase !== dernierePhase) {
+      dernierePhase = phase;
+      consigne.textContent = inspire ? "Inspire par le nez..." : "Expire doucement...";
+      const restant = Math.ceil((dureeTotale - ecoule) / 1000);
+      let texte = "Respiration " + (Math.floor(phase / 2) + 1) + " sur " + total;
+      if (minutes > 1) texte += ", encore " + Math.floor(restant / 60) + " min " + String(restant % 60).padStart(2, "0");
+      compte.textContent = texte;
+      if (phase > 0) vibrer();
     }
-    compte.textContent = "Respiration " + (Math.floor(etape / 2) + 1) + " sur 6";
-    etape++;
+    // le chiffre au centre : 1, 2, 3, 4, 5 pour suivre le rythme
+    const seconde = Math.floor(dansPhase / 1000) + 1;
+    if (seconde !== derniereSeconde) {
+      derniereSeconde = seconde;
+      chiffre.textContent = seconde;
+    }
+    requestAnimationFrame(image);
   }
-  suivante();
-  minuteurSouffle = setInterval(suivante, 5000);
+  requestAnimationFrame(image);
+}
+
+function preparerSouffle() {
+  souffleEnCours = false;
+  rythmeAvant = null;
+  dessinerRythmes(document.getElementById("rythmes-avant"), "avant");
+  montrerEcranSouffle("avant");
 }
 
 function ouvrirSouffle() {
-  const fenetre = document.getElementById("fenetre-souffle");
-  fenetre.showModal();
-  lancerSouffle();
+  preparerSouffle();
+  document.getElementById("fenetre-souffle").showModal();
 }
 
 // n'importe quel bouton avec data-respirer ouvre l'exercice
 document.addEventListener("click", function (e) {
   if (e.target.closest("[data-respirer]")) ouvrirSouffle();
 });
-document.getElementById("relancer-souffle").addEventListener("click", lancerSouffle);
+const boutonsDuree = document.querySelectorAll("#souffle-avant [data-duree]");
+for (let i = 0; i < boutonsDuree.length; i++) {
+  boutonsDuree[i].addEventListener("click", function () {
+    lancerSouffle(parseInt(boutonsDuree[i].dataset.duree, 10));
+  });
+}
+document.getElementById("arreter-souffle").addEventListener("click", finirSouffle);
+document.getElementById("relancer-souffle").addEventListener("click", preparerSouffle);
 document.getElementById("fenetre-souffle").addEventListener("close", function () {
-  clearInterval(minuteurSouffle);
-  document.getElementById("rond-souffle").classList.remove("grand");
+  souffleEnCours = false;
+  document.getElementById("rond-souffle").style.transform = "scale(1)";
 });
 
 // ---------- au chargement de chaque page ----------

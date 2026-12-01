@@ -7,6 +7,22 @@
   let attente = null;
   // vrai pendant que Baro écrit : on attend sa réponse avant d'envoyer autre chose
   let enCours = false;
+  // pour le rappel de pause : nombre de messages envoyés et heure du premier
+  let nbMessages = 0;
+  let debut = 0;
+  const pause = document.getElementById("pause-ia");
+
+  // après 15 messages ou 20 minutes, on propose une pause (une seule fois)
+  function proposerPause() {
+    if (!pause.hidden) return;
+    const minutes = (Date.now() - debut) / 60000;
+    if (nbMessages >= 15 || minutes >= 20) {
+      // on le met dans la conversation, juste après la réponse de Baro, pour qu'on le voie
+      fil.appendChild(pause);
+      pause.hidden = false;
+      pause.scrollIntoView({ block: "nearest" });
+    }
+  }
 
   function ajouter(role, texte) {
     const ligne = document.createElement("div");
@@ -40,6 +56,7 @@
       historique.push({ role: "assistant", content: r.reponse });
       ajouter("assistant", r.reponse);
       montrerPremiere(premiereFois("ia"));
+      proposerPause();
     } else {
       // le message n'a pas eu de réponse : on le retire pour que la conversation reste propre
       historique.pop();
@@ -58,6 +75,8 @@
       return;
     }
     suggestions.hidden = true;
+    if (nbMessages === 0) debut = Date.now();
+    nbMessages = nbMessages + 1;
     historique.push({ role: "user", content: texte });
     ajouter("user", texte);
     champ.value = "";

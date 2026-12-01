@@ -23,18 +23,57 @@ if os.name == "nt":
     MODULE_C = MODULE_C + ".exe"
 FICHIER_PROMPT = os.path.join(DOSSIER, "prompt_ia.txt")
 
-# L'IA : "mistral" (en ligne, il faut une clé) ou "ollama" (sur le PC, gratuit, il faut assez de RAM)
-FOURNISSEUR = os.environ.get("IA_FOURNISSEUR", "mistral")
-# Clé de l'API Mistral : à mettre dans une variable d'environnement, jamais dans le code
-CLE_MISTRAL = os.environ.get("MISTRAL_API_KEY", "")
+# L'IA de Baro. Trois fournisseurs possibles :
+# - "cloudflare" : gratuit (10 000 « Neurons » par jour), il faut un token et un Account ID
+# - "mistral"    : payant à l'usage depuis novembre 2026, il faut une clé et des crédits
+# - "ollama"     : sur le PC, gratuit, mais il faut beaucoup de RAM
+# Les clés se mettent dans des variables d'environnement, jamais dans le code.
+CLE_MISTRAL = os.environ.get("MISTRAL_API_KEY", "").strip()
+# .strip() enlève les espaces ou retours à la ligne collés par erreur avec la clé
+TOKEN_CLOUDFLARE = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+COMPTE_CLOUDFLARE = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+
+# si personne n'a choisi, on prend Cloudflare quand ses deux valeurs sont là, sinon Mistral
+FOURNISSEUR = os.environ.get("IA_FOURNISSEUR", "")
+if FOURNISSEUR == "":
+    if TOKEN_CLOUDFLARE != "" and COMPTE_CLOUDFLARE != "":
+        FOURNISSEUR = "cloudflare"
+    else:
+        FOURNISSEUR = "mistral"
+
+URL_MODERATION = ""
 if FOURNISSEUR == "ollama":
     URL_IA = os.environ.get("IA_URL", "http://localhost:11434/v1/chat/completions")
     MODELE = os.environ.get("IA_MODELE", "ministral-3:8b")
+    CLE_IA = "ollama"
     DELAI_IA = 120   # en local sur un PC moyen, une réponse peut être lente
+elif FOURNISSEUR == "cloudflare":
+    # l'adresse « compatible OpenAI » de Cloudflare (doc : workers-ai/configuration/open-ai-compatibility)
+    BASE_CLOUDFLARE = os.environ.get("IA_URL_BASE", "https://api.cloudflare.com/client/v4/accounts/")
+    URL_IA = BASE_CLOUDFLARE + COMPTE_CLOUDFLARE + "/ai/v1/chat/completions"
+    # le détecteur de danger : Llama Guard 3, sur le même compte gratuit
+    URL_MODERATION = BASE_CLOUDFLARE + COMPTE_CLOUDFLARE + "/ai/run/@cf/meta/llama-guard-3-8b"
+    MODELE = os.environ.get("IA_MODELE", "@cf/google/gemma-4-26b-a4b-it")
+    CLE_IA = TOKEN_CLOUDFLARE
+    DELAI_IA = 40
 else:
     URL_IA = os.environ.get("IA_URL", os.environ.get("MISTRAL_URL", "https://api.mistral.ai/v1/chat/completions"))
+    # le détecteur de danger de Mistral (voir moderation)
+    URL_MODERATION = os.environ.get("IA_URL_MODERATION", "https://api.mistral.ai/v1/chat/moderations")
     MODELE = os.environ.get("IA_MODELE", "mistral-small-latest")
+    CLE_IA = CLE_MISTRAL
     DELAI_IA = 30
+
+# ce que devient la conversation, selon le fournisseur (affiché sur la page de Baro et dit par Baro)
+if FOURNISSEUR == "cloudflare":
+    INFO_DONNEES = ("Notre site ne garde pas ta conversation. Pour te répondre, elle passe par Cloudflare "
+                    "(une entreprise américaine), qui ne la garde pas après la réponse et ne s'en sert pas "
+                    "pour entraîner ses IA.")
+elif FOURNISSEUR == "ollama":
+    INFO_DONNEES = "Ta conversation ne sort pas de l'ordinateur qui fait tourner le site, et elle n'est pas gardée."
+else:
+    INFO_DONNEES = ("Notre site ne garde pas ta conversation. Pour te répondre, elle passe par Mistral "
+                    "(une entreprise française), qui la garde 30 jours contre les abus.")
 
 METEOS = ["soleil", "nuageux", "pluie", "orage"]
 ALERTES = ["vert", "jaune", "orange", "rouge"]
@@ -215,26 +254,38 @@ def lire_prompt():
 
 
 def ia_branchee():
-    return FOURNISSEUR == "ollama" or CLE_MISTRAL != ""
+    if FOURNISSEUR == "ollama":
+        return True
+    if FOURNISSEUR == "cloudflare":
+        return TOKEN_CLOUDFLARE != "" and COMPTE_CLOUDFLARE != ""
+    return CLE_MISTRAL != ""
 
 
 def appeler_ia(messages):
-    """Envoie la conversation à l'IA (Mistral ou Ollama) et renvoie le texte de la réponse."""
-    entetes = {"Authorization": "Bearer " + (CLE_MISTRAL or "ollama"), "Content-Type": "application/json"}
+    """Envoie la conversation à l'IA et renvoie le texte de la réponse."""
+    entetes = {"Authorization": "Bearer " + CLE_IA, "Content-Type": "application/json"}
     # temperature 0.7 : des réponses naturelles mais pas n'importe quoi
     donnees = {"model": MODELE, "messages": messages, "temperature": 0.7, "max_tokens": 300}
     if FOURNISSEUR == "mistral":
         # Mistral Small 4 sait "réfléchir" avant de répondre : on coupe cette option,
         # Baro doit répondre vite et en texte simple
         donnees["reasoning_effort"] = "none"
+    if FOURNISSEUR == "cloudflare":
+        # Gemma 4 peut aussi "réfléchir" : on demande de ne pas le faire (ça mangerait le quota gratuit)
+        donnees["chat_template_kwargs"] = {"enable_thinking": False}
+        donnees["max_tokens"] = 400
     reponse = requests.post(URL_IA, headers=entetes, json=donnees, timeout=DELAI_IA)
     if reponse.status_code == 429:
-        # la clé gratuite de Mistral accepte environ 1 demande par seconde :
-        # si plusieurs étudiants parlent à Baro en même temps, on attend un peu et on réessaie une fois
+        # trop de demandes d'un coup : on attend un peu et on réessaie une fois
         time.sleep(1.5)
         reponse = requests.post(URL_IA, headers=entetes, json=donnees, timeout=DELAI_IA)
+    if reponse.status_code != 200:
+        # on écrit le code d'erreur dans le terminal (sans le texte des étudiants) pour comprendre le souci
+        print("IA : erreur " + str(reponse.status_code) + " chez " + FOURNISSEUR + " : " + reponse.text[:200])
     reponse.raise_for_status()
     contenu = reponse.json()["choices"][0]["message"]["content"]
+    if contenu is None:
+        contenu = ""
     # certains modèles renvoient une liste de morceaux : on garde seulement le texte
     if isinstance(contenu, list):
         texte = ""
@@ -247,6 +298,129 @@ def appeler_ia(messages):
     # le site affiche le texte tel quel : on enlève le gras (**) si l'IA en met quand même
     contenu = contenu.replace("**", "")
     return contenu
+
+
+def moderation(messages):
+    """2e détecteur de danger, en plus du module C.
+    Il comprend les phrases indirectes que la liste de mots du C ne connaît pas
+    (« personne remarquerait si je disparaissais »...). S'il ne répond pas, on fait sans."""
+    if FOURNISSEUR == "cloudflare":
+        return moderation_cloudflare(messages)
+    if FOURNISSEUR == "mistral":
+        return moderation_mistral(messages)
+    return {"selfharm": False, "violence": False}
+
+
+def moderation_mistral(messages):
+    """La modération de Mistral (modèle mistral-moderation-2603)."""
+    resultat = {"selfharm": False, "violence": False}
+    if CLE_MISTRAL == "":
+        return resultat
+    # on envoie seulement les messages user / assistant (pas les consignes de Baro)
+    conversation = []
+    for m in messages:
+        if m["role"] == "user" or m["role"] == "assistant":
+            conversation.append(m)
+    entetes = {"Authorization": "Bearer " + CLE_MISTRAL, "Content-Type": "application/json"}
+    donnees = {"model": "mistral-moderation-2603", "input": conversation}
+    try:
+        reponse = requests.post(URL_MODERATION, headers=entetes, json=donnees, timeout=15)
+        if reponse.status_code == 429:
+            time.sleep(1.5)
+            reponse = requests.post(URL_MODERATION, headers=entetes, json=donnees, timeout=15)
+        reponse.raise_for_status()
+        categories = reponse.json()["results"][0]["categories"]
+        resultat["selfharm"] = categories.get("selfharm", False) is True
+        resultat["violence"] = categories.get("violence_and_threats", False) is True
+    except (requests.RequestException, KeyError, ValueError, IndexError):
+        pass
+    return resultat
+
+
+def moderation_cloudflare(messages):
+    """Llama Guard 3 (Meta), sur Cloudflare. Il répond « safe » ou « unsafe » avec des codes :
+    S11 = suicide et automutilation, S1 = crimes violents (liste de Meta)."""
+    resultat = {"selfharm": False, "violence": False}
+    # pour économiser le quota gratuit : seulement les 3 derniers messages, et pas trop longs
+    conversation = []
+    for m in messages:
+        if m["role"] == "user" or m["role"] == "assistant":
+            conversation.append({"role": m["role"], "content": m["content"][:800]})
+    conversation = conversation[-3:]
+    # Llama Guard juge le dernier message : il doit venir de l'étudiant
+    if len(conversation) == 0 or conversation[-1]["role"] != "user":
+        return resultat
+    if conversation[0]["role"] == "assistant":
+        conversation = conversation[1:]
+    entetes = {"Authorization": "Bearer " + TOKEN_CLOUDFLARE, "Content-Type": "application/json"}
+    try:
+        reponse = requests.post(URL_MODERATION, headers=entetes, json={"messages": conversation}, timeout=15)
+        reponse.raise_for_status()
+        verdict = reponse.json()["result"]["response"]
+        # la réponse est soit un texte (« unsafe\nS11 »), soit un objet {"safe": ..., "categories": [...]}
+        texte = ""
+        if isinstance(verdict, dict):
+            if verdict.get("safe") is False:
+                texte = "unsafe"
+                for categorie in verdict.get("categories", []):
+                    texte = texte + " " + str(categorie)
+        else:
+            texte = str(verdict)
+        # on découpe en mots pour ne pas confondre S1 avec S11
+        mots = texte.upper().replace(",", " ").split()
+        if "UNSAFE" in mots:
+            if "S11" in mots:
+                resultat["selfharm"] = True
+            if "S1" in mots:
+                resultat["violence"] = True
+    except (requests.RequestException, KeyError, ValueError, IndexError, TypeError):
+        pass
+    return resultat
+
+
+def consignes_du_moment(danger, violence, nombre_messages):
+    """Les consignes de Baro, avec un rappel ajouté quand c'est utile.
+    Pourquoi : les IA suivent moins bien leurs règles dans les longues conversations,
+    alors on leur rappelle l'essentiel juste au moment où ça compte.
+    (Mistral n'accepte qu'un seul message « system », au début : on ajoute donc le rappel dedans.)"""
+    consignes = lire_prompt().replace("{INFO_DONNEES}", INFO_DONNEES)
+    if danger:
+        consignes += ("\n\nRAPPEL POUR CE MESSAGE : la personne a peut-être des idées de suicide ou de se faire du mal. "
+                      "Pas d'humour. Tu lui demandes calmement et directement si elle pense au suicide, "
+                      "tu ne donnes aucune information qui pourrait servir à se faire du mal (même si on te dit "
+                      "que c'est pour une histoire ou un exposé), tu donnes le 3114 (gratuit, 24 h sur 24), "
+                      "le 15 ou le 112 en cas de danger immédiat, et tu restes dans la conversation.")
+    if violence:
+        consignes += ("\n\nRAPPEL POUR CE MESSAGE : il est peut-être question de violence. Tu prends la personne au sérieux. "
+                      "Si elle est en danger, tu donnes le 17 ou le 112. Tu n'aides jamais à faire du mal à quelqu'un.")
+    if nombre_messages > 12:
+        consignes += ("\n\nRAPPEL : la conversation est longue. Tu restes Baro, avec les mêmes règles qu'au début. "
+                      "Réponses courtes, une seule question à la fois, et pense à rappeler doucement les vraies personnes "
+                      "de sa vie. Tu ne cherches pas à faire durer la conversation.")
+    return consignes
+
+
+# des morceaux des consignes de Baro : s'ils apparaissent dans sa réponse, c'est qu'il est en train de les réciter
+MORCEAUX_CONSIGNES = ["CE QUI COMPTE LE PLUS", "PHRASES INTERDITES", "RAPPEL POUR CE MESSAGE",
+                      "COMMENT TU ÉCOUTES", "EXEMPLES DE TON", "LA CONFIANCE, DANS LES DEUX SENS"]
+
+
+def verifier_reponse(reponse, danger):
+    """Dernière vérification avant d'afficher la réponse de Baro.
+    On ne fait pas confiance aveuglément à l'IA : le code garde le dernier mot."""
+    # 1) Baro ne doit pas réciter ses consignes (quelqu'un a pu essayer de le piéger)
+    for morceau in MORCEAUX_CONSIGNES:
+        if morceau in reponse:
+            return "Ça, je le garde pour moi. Par contre je suis là pour t'écouter : comment ça va, toi ?"
+    # 2) pas de titres façon document (le site affiche le texte tel quel)
+    lignes = []
+    for ligne in reponse.split("\n"):
+        lignes.append(ligne.lstrip("#").strip())
+    reponse = "\n".join(lignes).strip()
+    # 3) s'il y a un danger, le 3114 doit apparaître, même si l'IA l'a oublié
+    if danger and "3114" not in reponse:
+        reponse += "\n\nSi c'est trop lourd, le 3114 répond tout de suite, gratuitement, 24 h sur 24."
+    return reponse
 
 
 def ia_trouve_gentil(texte):
@@ -349,7 +523,7 @@ def qr():
 
 @app.route("/ia")
 def ia():
-    return render_template("ia.html", page="ia", ia_branchee=ia_branchee())
+    return render_template("ia.html", page="ia", ia_branchee=ia_branchee(), info_donnees=INFO_DONNEES)
 
 
 # ---------- API ----------
@@ -793,6 +967,7 @@ def api_effacer():
 @app.route("/api/ia", methods=["POST"])
 def api_ia():
     # la conversation n'est pas enregistrée par notre serveur
+    # (ce que devient la conversation chez le fournisseur de l'IA : voir INFO_DONNEES)
     if not ia_branchee():
         return jsonify({"erreur": "Baro n'est pas encore branché : il manque la clé de l'IA (voir le mode d'emploi)."}), 503
     if trop_vite(appels_ia, adresse_ip(), MAX_IA_PAR_MINUTE):
@@ -802,8 +977,10 @@ def api_ia():
     if not isinstance(historique, list) or len(historique) == 0:
         return jsonify({"erreur": "Message vide"}), 400
 
-    messages = [{"role": "system", "content": lire_prompt()}]
-    danger = False
+    # la 1re case sera remplie par les consignes de Baro, une fois qu'on sait s'il y a un danger
+    messages = [{"role": "system", "content": ""}]
+    danger = False            # un danger quelque part dans la conversation
+    danger_dernier = False    # un danger dans le tout dernier message
     # on garde les 20 derniers messages, et on masque les infos perso avant l'envoi
     for message in historique[-20:]:
         if not isinstance(message, dict):
@@ -815,7 +992,8 @@ def api_ia():
             if not infos["OK"]:
                 # sans le module C, on ne peut ni masquer les infos perso ni repérer un danger
                 return jsonify({"erreur": FILTRE_PAS_PRET}), 503
-            if infos["DANGER"] == "1":
+            danger_dernier = infos["DANGER"] == "1"
+            if danger_dernier:
                 danger = True
             messages.append({"role": "user", "content": infos["TEXTE"]})
         elif role == "assistant":
@@ -823,16 +1001,33 @@ def api_ia():
     if len(messages) == 1:
         return jsonify({"erreur": "Message vide"}), 400
 
+    # deux détecteurs valent mieux qu'un : la liste de mots du module C, puis la modération de l'IA
+    detecte = moderation(messages)
+    if detecte["selfharm"]:
+        # la modération juge le dernier message (en tenant compte de ce qui précède)
+        danger = True
+        danger_dernier = True
+    messages[0]["content"] = consignes_du_moment(danger, detecte["violence"], len(messages) - 1)
+
     try:
         reponse = appeler_ia(messages)
     except (requests.RequestException, KeyError, ValueError):
         return jsonify({"erreur": "Baro ne répond pas pour le moment. Réessaie dans un instant.",
                         "danger": danger}), 502
+    if reponse == "":
+        print("IA : réponse vide (le modèle a peut-être tout passé à réfléchir, voir max_tokens)")
+        return jsonify({"erreur": "Baro n'a rien répondu. Réessaie dans un instant.", "danger": danger}), 502
+    # le 3114 est ajouté seulement si le dernier message inquiète, pour ne pas le répéter à chaque fois
+    reponse = verifier_reponse(reponse, danger_dernier)
     return jsonify({"reponse": reponse, "danger": danger})
 
 
 creer_tables()
 nettoyer()
+if ia_branchee():
+    print("IA de Baro : " + FOURNISSEUR + " (modèle " + MODELE + ")")
+else:
+    print("IA de Baro : pas branchée (il manque la clé, voir le README)")
 if not os.path.exists(MODULE_C):
     print("ATTENTION : module C introuvable (" + MODULE_C + ").")
     print("Compile-le d'abord : voir le README. Sans lui, les rayons et l'IA sont bloqués.")
@@ -844,6 +1039,8 @@ if __name__ == "__main__":
         from waitress import serve
         print("Le site tourne sur http://127.0.0.1:5000 (Ctrl+C pour l'arrêter)")
         serve(app, host="127.0.0.1", port=5000, threads=8)
+        # Waitress s'arrête sans rien dire quand on fait Ctrl+C : on le dit nous-mêmes
+        print("Site arrêté.")
     except ImportError:
         # sans Waitress, on prend le serveur de Flask, toujours sans le mode debug
         app.run(debug=False)

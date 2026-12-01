@@ -12,7 +12,7 @@
       <img src="{{ url_for('static', filename='emoji/nuageux.webp') }}" alt="" width="24" height="24"><span>Mon bulletin</span>
     </button>
   </div>
-  <p class="mention-ia">Baro est une IA. Il est là pour t'écouter, et ta conversation n'est enregistrée nulle part.</p>
+  <p class="mention-ia">Baro est une IA, pas un humain. {{ info_donnees }} Numéros, mails et @pseudos sont cachés avant l'envoi.</p>
   <p class="mention-ia"><button class="lien-aide" type="button" data-respirer>Besoin de souffler ? Respire une minute</button></p>
 
   {% if not ia_branchee %}
@@ -41,6 +41,7 @@
     </button>
   </form>
   <p class="info" id="info-ia" aria-live="polite"></p>
+  <p class="pause-ia" id="pause-ia" hidden>Ça fait un moment que tu parles avec Baro. Petite pause ? Bois un verre d'eau, respire un coup, et pense à écrire à quelqu'un de confiance. Baro reste une IA : les vraies personnes, c'est mieux.</p>
 </section>
 {% endblock %}
 {% block scripts %}

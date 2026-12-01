@@ -65,15 +65,19 @@
 </dialog>
 
 <!-- Le bouton orage : respirer (cohérence cardiaque, 5 s pour inspirer, 5 s pour expirer).
-     Repris du cours 7C « Le Cœur et l'IA » : la question du rythme du cœur et la méthode 3-6-5 -->
+     Repris du cours 7C « Le Cœur et l'IA » : la méthode 3-6-5, et on note son stress avant et après -->
 <dialog id="fenetre-souffle" class="feuille" aria-labelledby="titre-souffle">
   <form method="dialog">
-    <h2 id="titre-souffle">À quel rythme bat ton cœur ?</h2>
+    <h2 id="titre-souffle">Ton stress, là maintenant ?</h2>
 
     <!-- 1. avant l'exercice -->
     <div id="souffle-avant" class="ecran-souffle">
-      <p class="info">Pas de bonne réponse : y répondre, c'est déjà écouter ton cœur.</p>
-      <div class="rythmes" id="rythmes-avant" role="group" aria-label="Ton cœur avant l'exercice"></div>
+      <p class="info">De 0 (tranquille) à 10 (au bout). Pas de bonne réponse, juste la tienne.</p>
+      <div class="jauge">
+        <output id="valeur-avant" class="valeur-jauge" for="stress-avant">5</output>
+        <input type="range" id="stress-avant" min="0" max="10" step="1" value="5" aria-label="Ton stress avant, de 0 à 10">
+        <div class="bornes-jauge"><span>Tranquille</span><span>Au bout</span></div>
+      </div>
       <div class="boutons">
         <button class="btn mangue" type="button" data-duree="1">Respirer 1 minute</button>
         <button class="btn verre" type="button" data-duree="5">Respirer 5 minutes</button>
@@ -97,7 +101,12 @@
 
     <!-- 3. après l'exercice -->
     <div id="souffle-apres" class="ecran-souffle" hidden>
-      <div class="rythmes" id="rythmes-apres" role="group" aria-label="Ton cœur après l'exercice"></div>
+      <div class="jauge">
+        <output id="valeur-apres" class="valeur-jauge" for="stress-apres">5</output>
+        <input type="range" id="stress-apres" min="0" max="10" step="1" value="5" aria-label="Ton stress après, de 0 à 10">
+        <div class="bornes-jauge"><span>Tranquille</span><span>Au bout</span></div>
+      </div>
+      <div class="boutons"><button class="btn verre petit" type="button" id="voir-bilan">Voir mon bilan</button></div>
       <p class="info" id="bilan-souffle" aria-live="polite"></p>
       <div class="boutons">
         <button class="btn mangue" type="button" id="relancer-souffle">Encore une fois</button>

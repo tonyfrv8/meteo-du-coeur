@@ -190,71 +190,39 @@ async function toutEffacer() {
 
 // ---------- le bouton orage : respirer ----------
 // cohérence cardiaque : 6 respirations par minute (5 s pour inspirer, 5 s pour expirer)
-// repris du cours 7C « Le Cœur et l'IA » : 1 minute, ou 5 minutes (méthode 3-6-5)
-let rythmeAvant = null;
-let rythmeApres = null;
-
-// les 3 rythmes du cœur du cours, avec une météo pour chacun
-const RYTHMES = ["turbo", "avion", "coherence"];
-const NOMS_RYTHME = { turbo: "Mode turbo", avion: "Mode avion", coherence: "En cohérence" };
-const DETAILS_RYTHME = {
-  turbo: "Ça s'emballe, ça stresse",
-  avion: "Je sens pas grand-chose, pilote auto",
-  coherence: "Calme, présent, prêt à décider"
-};
-const EMOJI_RYTHME = { turbo: "orage", avion: "nuageux", coherence: "soleil" };
-// pour écrire « du mode turbo » et « à la cohérence »
-const DEPUIS_RYTHME = { turbo: "du mode turbo", avion: "du mode avion", coherence: "de la cohérence" };
-const VERS_RYTHME = { turbo: "au mode turbo", avion: "au mode avion", coherence: "à la cohérence" };
+// repris du cours 7C « Le Cœur et l'IA » : 1 minute, ou 5 minutes (méthode 3-6-5),
+// et on note son stress de 0 à 10 avant et après pour voir ce qui change
+// le stress avant l'exercice (de 0 à 10), pour comparer après
+let stressAvant = 5;
 
 function montrerEcranSouffle(nom) {
-  const titres = { avant: "À quel rythme bat ton cœur ?", pendant: "On respire un coup", apres: "Et maintenant, ton cœur ?" };
+  const titres = { avant: "Ton stress, là maintenant ?", pendant: "On respire un coup", apres: "Et maintenant, ton stress ?" };
   document.getElementById("titre-souffle").textContent = titres[nom];
   document.getElementById("souffle-avant").hidden = nom !== "avant";
   document.getElementById("souffle-pendant").hidden = nom !== "pendant";
   document.getElementById("souffle-apres").hidden = nom !== "apres";
 }
 
-function dessinerRythmes(zone, quand) {
-  zone.innerHTML = "";
-  for (let i = 0; i < RYTHMES.length; i++) {
-    const r = RYTHMES[i];
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "rythme";
-    b.setAttribute("aria-pressed", "false");
-    b.innerHTML = emoji(EMOJI_RYTHME[r], 34) + "<span><strong>" + NOMS_RYTHME[r] + "</strong>" + DETAILS_RYTHME[r] + "</span>";
-    b.addEventListener("click", function () {
-      // un seul choix à la fois
-      const boutons = zone.querySelectorAll(".rythme");
-      for (let j = 0; j < boutons.length; j++) boutons[j].setAttribute("aria-pressed", "false");
-      b.setAttribute("aria-pressed", "true");
-      if (quand === "avant") {
-        rythmeAvant = r;
-      } else {
-        rythmeApres = r;
-        afficherBilan();
-      }
-    });
-    zone.appendChild(b);
-  }
+// le chiffre au-dessus de la jauge suit le curseur
+function brancherJauge(idJauge, idValeur) {
+  const jauge = document.getElementById(idJauge);
+  jauge.addEventListener("input", function () {
+    document.getElementById(idValeur).textContent = jauge.value;
+  });
 }
 
 function afficherBilan() {
+  const apres = parseInt(document.getElementById("stress-apres").value, 10);
+  const ecart = stressAvant - apres;
   let texte = "";
-  if (rythmeAvant === null) {
-    texte = "Merci d'avoir pris ce moment pour toi.";
-  } else if (rythmeAvant === rythmeApres) {
-    if (rythmeApres === "coherence") {
-      texte = "Toujours en cohérence. Garde ce calme avec toi.";
-    } else {
-      texte = "Pareil qu'avant ? C'est normal, ça vient avec l'habitude. Essaie 3 fois par jour : matin, midi et soir.";
-    }
+  if (ecart > 0) {
+    texte = "Ton stress est passé de " + stressAvant + " à " + apres + " : moins " + ecart + (ecart > 1 ? " points." : " point.") + " Bien joué.";
+  } else if (ecart === 0) {
+    texte = "Pas de changement cette fois. C'est normal, ça marche mieux avec l'habitude : 3 fois par jour, matin, midi et soir.";
   } else {
-    texte = "Ton cœur est passé " + DEPUIS_RYTHME[rythmeAvant] + " " + VERS_RYTHME[rythmeApres] + ".";
-    if (rythmeApres === "coherence") texte += " Bien joué.";
+    texte = "Ton stress est monté de " + stressAvant + " à " + apres + ". Ça arrive : parfois, se poser fait remonter ce qu'on retenait.";
   }
-  if (rythmeApres === "turbo") {
+  if (apres >= 8) {
     texte += " Si ça reste lourd, en parler aide : le 3114 répond gratuitement, jour et nuit.";
   }
   document.getElementById("bilan-souffle").textContent = texte;
@@ -263,11 +231,12 @@ function afficherBilan() {
 function finirSouffle() {
   souffleEnCours = false;
   document.getElementById("rond-souffle").style.transform = "scale(1)";
-  rythmeApres = null;
   document.getElementById("bilan-souffle").textContent = "";
-  dessinerRythmes(document.getElementById("rythmes-apres"), "apres");
+  // la jauge d'après démarre au même endroit que celle d'avant
+  document.getElementById("stress-apres").value = stressAvant;
+  document.getElementById("valeur-apres").textContent = stressAvant;
   montrerEcranSouffle("apres");
-  document.getElementById("relancer-souffle").focus();
+  document.getElementById("stress-apres").focus();
 }
 
 // petite vibration au changement (inspire / expire), sur les téléphones qui savent le faire
@@ -300,6 +269,8 @@ function lancerSouffle(minutes) {
   let dernierePhase = -1;
   let derniereSeconde = -1;
 
+  stressAvant = parseInt(document.getElementById("stress-avant").value, 10);
+  chiffre.textContent = "";
   souffleEnCours = true;
   numeroSouffle++;
   const monNumero = numeroSouffle;
@@ -332,11 +303,16 @@ function lancerSouffle(minutes) {
       compte.textContent = texte;
       if (phase > 0) vibrer();
     }
-    // le chiffre au centre : 1, 2, 3, 4, 5 pour suivre le rythme
-    const seconde = Math.floor(dansPhase / 1000) + 1;
-    if (seconde !== derniereSeconde) {
-      derniereSeconde = seconde;
-      chiffre.textContent = seconde;
+    // le décompte 1, 2, 3, 4, 5 seulement pendant la 1re respiration, pour prendre le rythme,
+    // ensuite on l'enlève pour ne pas stresser
+    if (phase < 2) {
+      const seconde = Math.floor(dansPhase / 1000) + 1;
+      if (seconde !== derniereSeconde) {
+        derniereSeconde = seconde;
+        chiffre.textContent = seconde;
+      }
+    } else if (chiffre.textContent !== "") {
+      chiffre.textContent = "";
     }
     requestAnimationFrame(image);
   }
@@ -345,8 +321,6 @@ function lancerSouffle(minutes) {
 
 function preparerSouffle() {
   souffleEnCours = false;
-  rythmeAvant = null;
-  dessinerRythmes(document.getElementById("rythmes-avant"), "avant");
   montrerEcranSouffle("avant");
 }
 
@@ -366,6 +340,9 @@ for (let i = 0; i < boutonsDuree.length; i++) {
   });
 }
 document.getElementById("arreter-souffle").addEventListener("click", finirSouffle);
+document.getElementById("voir-bilan").addEventListener("click", afficherBilan);
+brancherJauge("stress-avant", "valeur-avant");
+brancherJauge("stress-apres", "valeur-apres");
 document.getElementById("relancer-souffle").addEventListener("click", preparerSouffle);
 document.getElementById("fenetre-souffle").addEventListener("close", function () {
   souffleEnCours = false;

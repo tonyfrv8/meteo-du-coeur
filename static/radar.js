@@ -671,7 +671,7 @@ function carteBranche(i, niveau, niveauAvant, jourAvant) {
   } else {
     const suite = document.createElement("p");
     suite.className = "suite-branche";
-    suite.textContent = "T'es au top sur ce point. Ton vécu peut aider d'autres étudiants, sur le forum par exemple.";
+    suite.textContent = "Tu es au top sur ce point. Ton vécu peut aider d'autres étudiants, sur le forum par exemple.";
     carte.appendChild(suite);
   }
 

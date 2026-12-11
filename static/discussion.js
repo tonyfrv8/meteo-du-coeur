@@ -93,6 +93,7 @@
       document.getElementById("form-msg").hidden = true;
       document.getElementById("bouton-amis").hidden = true;
       document.getElementById("bloquer").hidden = true;
+      cacherEntete();
       return;
     }
     jaiSignale = d.j_ai_signale === true;
@@ -192,6 +193,7 @@
     document.getElementById("form-msg").hidden = true;
     document.getElementById("bouton-amis").hidden = true;
     document.getElementById("bloquer").hidden = true;
+    cacherEntete();
   } else {
     charger();
     // on regarde s'il y a de nouveaux messages toutes les 4 secondes
@@ -199,4 +201,10 @@
       if (!fermee && !document.hidden) charger();
     }, 4000);
   }
+}
+
+// discussion introuvable : on enlève la phrase « vous vous êtes dit oui », qui serait fausse
+function cacherEntete() {
+  document.getElementById("sous-titre-disc").hidden = true;
+  document.getElementById("mention-disc").hidden = true;
 }

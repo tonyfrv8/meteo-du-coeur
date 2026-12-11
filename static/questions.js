@@ -53,7 +53,7 @@ function boutonSignaler(sorte, id) {
   return boutonEnDeuxTemps("lien-signaler", "Signaler", "Sûr ? Touche encore pour signaler", async function (b) {
     const res = await envoyer("/api/forum/signaler", { jeton: monJeton(), sorte: sorte, id: id });
     if (res.ok) {
-      b.textContent = "Signalé, un modo va regarder";
+      b.textContent = "Signalé : un modo va regarder";
       b.disabled = true;
     }
   });
@@ -238,7 +238,7 @@ function formulaireReponse(questionId) {
   envoi.addEventListener("click", async function () {
     const contenu = texte.value.trim();
     if (contenu.length < 5) {
-      info.textContent = "Un peu court, développe un peu.";
+      info.textContent = "Un peu court : développe davantage.";
       return;
     }
     envoi.disabled = true;

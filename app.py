@@ -36,13 +36,13 @@ CLE_MISTRAL = os.environ.get("MISTRAL_API_KEY", "").strip()
 TOKEN_CLOUDFLARE = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
 COMPTE_CLOUDFLARE = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
 
-# si personne n'a choisi, on prend Cloudflare quand ses deux valeurs sont là, sinon Mistral
+# si personne n'a choisi : Mistral seulement si sa clé est là, sinon Cloudflare (notre choix, gratuit)
 FOURNISSEUR = os.environ.get("IA_FOURNISSEUR", "")
 if FOURNISSEUR == "":
-    if TOKEN_CLOUDFLARE != "" and COMPTE_CLOUDFLARE != "":
-        FOURNISSEUR = "cloudflare"
-    else:
+    if CLE_MISTRAL != "" and (TOKEN_CLOUDFLARE == "" or COMPTE_CLOUDFLARE == ""):
         FOURNISSEUR = "mistral"
+    else:
+        FOURNISSEUR = "cloudflare"
 
 # Clé secrète pour signer les réponses de Baro : la page renvoie la conversation à chaque message,
 # et sans signature, quelqu'un pourrait inventer de fausses réponses de Baro pour le piéger.

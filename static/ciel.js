@@ -2,7 +2,7 @@
 {
   // Phrases proposées : écrites par l'équipe (à réécrire avec vos propres mots)
   const PHRASES = [
-    "Je te connais pas, mais je pense à toi aujourd'hui.",
+    "Je ne te connais pas, mais je pense à toi aujourd'hui.",
     "Sous la pluie, on est plusieurs.",
     "Après le grain, l'éclaircie. Courage.",
     "Ce soir, fais-toi un petit plaisir, tu l'as mérité.",
@@ -59,7 +59,7 @@
     if (total === 0) return "Personne n'a encore partagé sa météo aujourd'hui. Lance-toi.";
     const gris = c.pluie + c.orage;
     if (c.orage >= 2 && c.orage * 3 >= total) return "Orages sur le campus aujourd'hui. Un rayon de soleil peut vraiment aider.";
-    if (gris * 2 > total) return "Ciel chargé sur le campus aujourd'hui, avec pas mal d'averses.";
+    if (gris * 2 > total) return "Ciel chargé sur le campus aujourd'hui, avec beaucoup d'averses.";
     if (c.soleil * 2 > total) {
       if (gris > 0) return "Beau temps sur le campus aujourd'hui, avec quelques averses par endroits.";
       return "Beau temps sur tout le campus aujourd'hui.";

@@ -132,8 +132,8 @@
   const NIVEAUX = { vert: "Pas d'alerte", jaune: "Pré-alerte jaune", orange: "Alerte orange" };
   const TITRES = { vert: "Beau temps sur ton île", jaune: "Quelques nuages", orange: "Ça se couvre" };
   const MESSAGES = {
-    vert: "Si t'as de l'énergie en rab, y a peut-être quelqu'un sous la pluie dans le ciel du campus.",
-    jaune: "Rien de grave, mais garde un œil dessus. Si t'as besoin de vider ton sac, Baro est là.",
+    vert: "Si tu as de l'énergie en rab, il y a peut-être quelqu'un sous la pluie dans le ciel du campus.",
+    jaune: "Rien de grave, mais garde un œil dessus. Si tu as besoin de vider ton sac, Baro est là.",
     orange: "Aujourd'hui, lève le pied. Fais une pause et parle à quelqu'un : ta personne de confiance, un pote, ou Baro."
   };
 
@@ -286,7 +286,7 @@
       bloc.innerHTML = emoji("amis", 72) + '<div><h3>Et si tu lui écrivais ?</h3><p></p></div>';
       bloc.querySelector("p").textContent = confiance
         ? "Tes 3 dernières météos sont sous la pluie. Tu pourrais écrire à " + confiance +
-          " : « Salut, ça va pas trop en ce moment, t'aurais un moment pour qu'on parle ? »"
+          " : « Salut, ça ne va pas trop en ce moment, tu aurais un moment pour qu'on parle ? »"
         : "Tes 3 dernières météos sont sous la pluie. Pense à écrire à quelqu'un en qui tu as confiance.";
       resultat.appendChild(bloc);
     }

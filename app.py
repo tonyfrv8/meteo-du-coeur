@@ -1159,7 +1159,7 @@ def api_rayon():
                        (de_jeton, aujourd_hui())).fetchone()["n"]
     if deja >= MAX_RAYONS_PAR_JOUR:
         con.close()
-        return jsonify({"erreur": "T'as déjà envoyé 5 rayons aujourd'hui, c'est le max. Merci pour eux !"}), 429
+        return jsonify({"erreur": "Tu as déjà envoyé 5 rayons aujourd'hui, c'est le maximum. Merci pour eux !"}), 429
     cible = con.execute("SELECT jeton FROM meteos WHERE id = ? AND jour = ? AND accepte_rayons = 1",
                         (meteo_id, aujourd_hui())).fetchone()
     if cible is None or cible["jeton"] == de_jeton:
@@ -1667,7 +1667,7 @@ def api_forum_poster():
                        (jeton, aujourd_hui())).fetchone()["n"]
     if deja >= maximum:
         con.close()
-        return jsonify({"erreur": "T'as atteint le max pour aujourd'hui. Reviens demain !"}), 429
+        return jsonify({"erreur": "Tu as atteint le maximum pour aujourd'hui. Reviens demain !"}), 429
     texte, erreur = verifier_contribution(texte, sorte)
     if erreur != "":
         con.close()

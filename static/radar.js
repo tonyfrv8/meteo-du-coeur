@@ -279,7 +279,7 @@ const BRANCHES = [
       titre: "Ton filet de sécurité",
       etapes: [
         "Choisis ta personne de confiance dans « Ma météo ».",
-        "Enregistre le 3040 dans ton tel. À La Réunion : du lundi au vendredi de 12 h à 23 h, le samedi de 12 h à 16 h.",
+        "Enregistre le 3040 dans ton tel. À La Réunion : du lundi au vendredi de 12 h à 23 h, le samedi de 12 h à 16 h (1 h plus tard quand la métropole est à l'heure d'hiver).",
         "Urgence : le 3114 répond jour et nuit."
       ],
       lien: "https://www.etudiant.gouv.fr/fr/3040",

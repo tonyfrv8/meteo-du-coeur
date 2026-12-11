@@ -1004,6 +1004,12 @@ def ma_meteo():
     return render_template("ma_meteo.html", page="ma_meteo")
 
 
+@app.route("/radar")
+def radar():
+    # le radar du Cœur : tout se passe dans le navigateur, les réponses restent sur le téléphone
+    return render_template("radar.html", page="radar")
+
+
 @app.route("/ciel")
 def ciel():
     return render_template("ciel.html", page="ciel")

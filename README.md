@@ -12,6 +12,13 @@ Site de la SAE L2 Informatique (Université de La Réunion), compétence Cœur d
 - **La page QR code** (`/qr`) : pour l'oral. Le public scanne, pose sa météo, et le compteur monte en direct.
 - **Parler à Baro** : Baro (comme baromètre), c'est l'IA d'écoute du site. La discussion, le bulletin météo, l'aide (3114, 15, 112) qui s'affiche si une phrase à risque est détectée, et un rappel de pause après 15 messages ou 20 minutes. Tout est expliqué plus bas dans « Comment Baro a été programmé ».
 - **Questions du campus** (`/questions`) : un forum d'entraide entre étudiants. Chaque question passe par le module C, l'IA, puis un modo humain avant d'être publiée. Un nom d'animal réunionnais qui change à chaque question (personne ne peut relier tes posts), « Moi aussi », « Ça m'aide », « J'ai vécu ça », la réponse validée par l'auteur, les questions qui ressemblent pendant qu'on écrit, la recherche. Chacun peut effacer ses posts, tout part au bout de 90 jours.
+- **Le radar du Cœur** (`/radar`) : 5 situations de la vie étudiante, et un radar en toile qui montre où on en est sur la compétence Cœur. C'est la chaîne R, A, D, Q, E de la SAE :
+  - **R** : la méthode du radar de la grille EVAL 7C (une note de 0 à 5 par axe), avec des axes qui mesurent le Cœur ;
+  - **A** : 5 branches (mettre des mots sur ce que je ressens, garder mon sang-froid, écouter pour de vrai, être là pour un pote, oser demander de l'aide), tirées des capacités « Maîtrise de soi », « Écoute active » et « Énergie positive » du référentiel Essaim ;
+  - **D** : 5 étapes par branche, calquées sur les 5 niveaux d'Essaim ;
+  - **Q** : une situation concrète par branche, avec 5 réponses mélangées (pas de « note-toi de 1 à 5 », qui pousse à répondre ce qui fait bien) ;
+  - **E** : un exercice trouvé sur le Web par branche (roue des émotions, cohérence cardiaque, reformulation, vidéo de Brené Brown sur l'empathie, le 3040).
+  Les résultats restent sur le téléphone (clé `mdc_radar`), on compare avec la dernière fois, et il n'y a pas de score global.
 - **Module C** : table de hachage du lexique, détection des phrases à risque et des insultes, masquage des numéros, mails, pseudos et liens.
 - **Tout effacer** : sur la page d'accueil, efface tout (forum compris), sur le téléphone et sur le serveur.
 
@@ -205,7 +212,7 @@ Baro n'est pas « une IA qui répond n'importe quoi ». Il y a 3 couches : ses c
 ## La suite
 
 - Brancher Baro avec Cloudflare (gratuit), puis passer le protocole de test.
-- Le radar Cœur avec la chaîne R, A, D, Q, E (il nous manque les onglets « Evaluation » et « Synthese_Radar » du fichier EVAL 7C.xlsm), plus le livre et la vidéo de référence.
+- Le livre et la vidéo de référence.
 - La connexion avec le mail de l'université pour les discussions.
 - Le jour de l'oral : lancer le tunnel et ouvrir la page `/qr` avec le vrai lien.
 - Passer le site à la grille EVAL 7C (10 axes).

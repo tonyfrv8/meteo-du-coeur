@@ -32,6 +32,22 @@
     <div class="lien"><a class="btn verre petit" href="/ciel">Voir le ciel</a></div>
   </article>
 
+  <article class="verre b-coeur">
+    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/boussole.webp') }}" alt="" width="56" height="56">
+    <div>
+      <h3>Ton radar du Cœur</h3>
+      <p class="info">« Ça va. » Ouais, mais vraiment ? 5 situations, 2 minutes, et tu vois où t'en es. Avec un truc simple à tester pour chaque point.</p>
+      <div class="puces">
+        <span class="puce">Mettre des mots</span>
+        <span class="puce">Sang-froid</span>
+        <span class="puce">Écouter pour de vrai</span>
+        <span class="puce">Être là pour un pote</span>
+        <span class="puce">Oser demander de l'aide</span>
+      </div>
+      <div class="lien"><a class="btn mangue petit" href="/radar">Faire mon radar</a></div>
+    </div>
+  </article>
+
   <article class="verre b-ia">
     <img class="grand-emoji" src="{{ url_for('static', filename='emoji/soleil-visage.webp') }}" alt="" width="56" height="56">
     <h3>Baro t'écoute</h3>
@@ -59,18 +75,6 @@
     </div>
   </article>
 
-  <article class="verre b-coeur">
-    <img class="grand-emoji" src="{{ url_for('static', filename='emoji/boussole.webp') }}" alt="" width="56" height="56">
-    <div>
-      <h3>Ce que ça fait travailler : la compétence Cœur des 7C (LIANA)</h3>
-      <div class="puces">
-        <span class="puce">Nommer ce que tu ressens</span>
-        <span class="puce">Faire attention aux autres</span>
-        <span class="puce">Qu'on t'écoute</span>
-        <span class="puce">Pas de note, pas de classement</span>
-      </div>
-    </div>
-  </article>
 </section>
 {% endblock %}
 {% block scripts %}

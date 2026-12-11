@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titre %}Ton radar du Cœur, Météo du cœur{% endblock %}
+{% block contenu %}
+<section class="cadre tete">
+  <h1>Ton radar du Cœur</h1>
+  <p class="accroche">« Ça va. » On le dit tous par réflexe. Là, prends 2 minutes pour voir comment tu gères vraiment.</p>
+</section>
+
+<!-- 1. l'écran d'accueil du radar (avec le dernier radar s'il existe) -->
+<section class="cadre" id="ecran-debut">
+  <div class="verre debut-radar">
+    <div class="radar-cadre" id="radar-debut" hidden></div>
+    <div>
+      <p class="info" id="texte-debut">5 situations que tout étudiant a déjà vécues. Clique sur ce que tu ferais pour de vrai, pas sur ce qui fait bien. Les situations changent à chaque fois. À la fin : ton radar, ton point fort, et un truc simple à tester cette semaine.</p>
+      <div class="boutons">
+        <button class="btn mangue" id="commencer" type="button">C'est parti</button>
+        <button class="btn verre" id="revoir" type="button" hidden>Revoir mon dernier radar</button>
+      </div>
+      <p class="info petit-texte">Personne ne voit tes réponses : elles restent sur ton appareil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. les questions, une par une -->
+<section class="cadre etroit" id="ecran-questions" hidden>
+  <div class="verre">
+    <div class="pas-radar" id="pas-radar" aria-hidden="true"></div>
+    <p class="progres" id="progres-radar" aria-live="polite"></p>
+    <p class="branche-radar" id="branche-radar"></p>
+    <h2 class="question" id="question-radar" tabindex="-1"></h2>
+    <div class="choix-radar" id="choix-radar" role="group" aria-labelledby="question-radar"></div>
+    <div class="boutons">
+      <button class="btn verre petit" id="retour-radar" type="button">Retour</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. le résultat -->
+<section class="cadre" id="ecran-resultat" hidden>
+  <div class="resultat-radar">
+    <div class="verre">
+      <h2 id="titre-resultat" tabindex="-1">Ton radar aujourd'hui</h2>
+      <div class="radar-cadre" id="radar-resultat"></div>
+      <div class="legende-radar" id="legende-radar"></div>
+      <p class="info" id="phrase-resultat"></p>
+      <p class="info petit-texte">Ce radar ne dit pas qui tu es. Il montre ce que t'as répondu aujourd'hui, sur 5 situations, et tu en fais ce que tu veux. Reviens dans une semaine pour voir ce qui a bougé.</p>
+      <div class="boutons">
+        <button class="btn verre petit" id="recommencer" type="button">Refaire mon radar</button>
+        <button class="btn danger petit" id="effacer-radar" type="button">Effacer mes résultats</button>
+      </div>
+      <p class="info" id="info-radar" aria-live="polite"></p>
+    </div>
+    <div class="aide-douce verre" id="aide-douce" hidden>
+      <img src="{{ url_for('static', filename='emoji/telephone.webp') }}" alt="" width="48" height="48">
+      <div>
+        <h3>Garder tout pour soi, c'est lourd</h3>
+        <p>T'as pas besoin d'attendre que ça craque. Le <a href="tel:3040">3040</a>, c'est la ligne des étudiants : gratuite, confidentielle, avec des psys au bout. À La Réunion : du lundi au vendredi de 12 h à 23 h, le samedi de 12 h à 16 h.</p>
+        <p>Et si c'est urgent, le <a href="tel:3114">3114</a> répond jour et nuit.</p>
+      </div>
+    </div>
+    <div class="cartes-branches" id="cartes-branches"></div>
+  </div>
+</section>
+
+<!-- comment c'est construit : la chaîne R, A, D, Q, E demandée pour la SAE -->
+<section class="cadre etroit">
+  <details class="verre methode">
+    <summary>Comment on a construit ce radar</summary>
+    <ul class="liste-methode">
+      <li><b>R, le radar.</b> On reprend la méthode du radar de la grille EVAL 7C : une note de 0 à 5 par axe, dessinée en toile. Sauf qu'ici, les axes mesurent le Cœur.</li>
+      <li><b>A, les activités.</b> Les 5 branches : mettre des mots sur ce que je ressens, garder mon sang-froid, écouter pour de vrai, être là pour un pote, oser demander de l'aide. Elles viennent des capacités « Maîtrise de soi », « Écoute active » et « Énergie positive » du référentiel Essaim.</li>
+      <li><b>D, les niveaux.</b> 5 étapes par branche, calquées sur les 5 niveaux d'Essaim : de « je découvre » à « j'aide les autres ».</li>
+      <li><b>Q, les questions.</b> Des situations concrètes plutôt que « note-toi de 1 à 5 ». Il y en a 3 par branche, tirées au hasard, et jamais la même deux fois de suite : 15 en tout. Quand on se note soi-même, on a tendance à répondre ce qui fait bien. Une situation réelle donne une réponse plus juste.</li>
+      <li><b>E, les exercices.</b> Un exercice trouvé sur le Web pour chaque branche : la roue des émotions, la cohérence cardiaque, la reformulation, la vidéo de Brené Brown sur l'empathie, et le 3040.</li>
+    </ul>
+    <p class="info">Comme l'appli How We Feel, créée avec le centre d'intelligence émotionnelle de l'université Yale, le but est de trouver le mot juste. Et comme les meilleures applis de suivi d'humeur, tu peux comparer avec la dernière fois.</p>
+  </details>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='radar.js') }}"></script>
+{% endblock %}
